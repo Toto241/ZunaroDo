@@ -29,7 +29,10 @@ def _try_winsound() -> Callable[[str, str], None]:
     def _send(title: str, message: str) -> None:
         try:                                           # nur Windows
             import winsound
-            winsound.MessageBeep(winsound.MB_ICONASTERISK)
+            # type-ignore: typeshed kennt winsound nur auf win32 -
+            # der mypy-CI-Slot laeuft auf Linux (Import ist eh guarded).
+            winsound.MessageBeep(  # type: ignore[attr-defined]
+                winsound.MB_ICONASTERISK)  # type: ignore[attr-defined]
         except Exception:
             pass
         print(f"[NOTIFICATION] {title}: {message}")
