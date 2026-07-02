@@ -6,6 +6,10 @@ Alle relevanten Aenderungen am Projekt - chronologisch absteigend.
 
 ### Neu
 
+- **POST_NOTIFICATIONS-Laufzeitanfrage** — `services/android_permissions.py` fragt die Benachrichtigungs-Berechtigung auf Android 13+ beim App-Start an (`mobile/app.py::on_start`); ohne sie blieben Erinnerungen stumm. Desktop/Emulator: No-Op.
+- **In-App-Rechtstexte (Mobile)** — `mobile/screens/legal_doc.py`: Datenschutz/Impressum/AGB/Widerruf im „Mehr"-Screen, sprachaufgeloest ueber `services/legal.py`; `legal.*`-Keys in allen 8 Vollsprachen.
+- **mypy-Gate in der CI** — neuer Typecheck-Step ueber `core/ modules/ services/`; alle Bestandsbefunde behoben (u.a. falsche TYPE_CHECKING-Referenz `SyncProvider` → `SyncProviderProtocol`).
+- **Traceability-Reverse-Check** — jede Testdatei MUSS in `FILE_REQUIREMENTS` gemappt sein; 16 zuvor unzugeordnete Testdateien (Audit/Env-Setup/Tooltip/Payment/Sync u.a.) der Matrix R1–R10 zugeordnet.
 - **Anforderungsspezifikation** — `ANFORDERUNGEN.md`: konsolidiertes Lasten-/Pflichtenheft mit allen funktionalen und nicht-funktionalen Anforderungen, durchgaengigem ID-Schema (FR/NFR/PA/DA/SY/EN/KI/LI/CO/MO/IF/CFG/QA) und Traceability auf R1–R10.
 - **Datenverzeichnis beim Start** — Beim Erststart waehlt der Nutzer ein Verzeichnis, in dem alle Laufzeitdateien liegen (DB, `ausgaben/`, `backups/`, Sync-State). Die Wahl wird gemerkt (`ALLTAGSHELFER_DATA_DIR` bzw. Zeiger-Datei im Konfig-Ordner) und vorhandene Daten werden hineinkopiert; spaeter aenderbar unter „Einstellungen → Datenverzeichnis“ (`services/datadir.py`).
 - **Mobile-Lizenz-Gate** — `install_gate`, Grandfathering, Screen „Lizenz / Pro“ (Trial + Token).
@@ -20,6 +24,11 @@ Alle relevanten Aenderungen am Projekt - chronologisch absteigend.
 
 ### Geändert
 
+- **Identitaet vereinheitlicht** — `legal/provider.yml`, alle `legal/*.md`, `SECURITY.md`, `pyproject.toml`, `site/` und `playstore.yml` zeigen auf `Toto241/ZunaroDo` mit erreichbarer Support-/Impressum-Mail (vorher tote `zunarodo.github.io`-Adressen bzw. noreply); `AGB_en.md` finalisiert.
+- **CI verpflichtend + gruen** — `ui-runtime.yml` ohne `continue-on-error` (Boot-Crash macht CI rot); gitleaks-Allowlist um das SQLCipher-Test-Fixture ergaenzt (woechentlicher Scan wieder gruen); Doppellaeufe auf PR-Branches abgestellt.
+- **Branding-Reste** — letzte nutzersichtbare „Alltagshelfer"-Stellen (Dialoge, Desktop-Notification, PDF-Jahresbericht, iCal-PRODID/CALNAME) auf ZunaroDo.
+- **Release-Notes pro Locale** — `playstore.yml` production von 2 auf alle 8 Store-Listing-Sprachen erweitert (aus PR #35 uebernommen).
+- **Repo-Hygiene** — Demo-DB, `ausgaben/`-Beispiel-Outputs, „GitHub AI Studio Prep/"-Duplikat und Root-HTML-Duplikate enttrackt; ueberholtes Platzhalter-Skript entfernt; Doku-Drift (Testzahlen, POST_NOTIFICATIONS-Status, SQLCipher-Status, Platzhalter-Behauptungen) bereinigt.
 - **Legal finalisiert** — Impressum/AGB/Widerruf/Datenschutz ohne Platzhalter; `legal/provider.yml`.
 - **Payment-Vorbereitung** — Ed25519-Public-Key im Release; `release/deploy-payment-server.md`.
 - **playstore.yml** — Version 1.0.0 (code 2), Closed-Test-Nachweis, Production-Draft.
