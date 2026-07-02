@@ -74,7 +74,7 @@ main{padding:24px;}
 <body>
   <main><article class="doc">
 <h1 id="datenschutzerklaerung"><a href="#datenschutzerklaerung" style="color:inherit;text-decoration:none">Datenschutzerklaerung</a></h1>
-<p>Diese Erklaerung beschreibt die Datenverarbeitung der lokal-first App ZunaroDo. Vor Veroeffentlichung im Store sollte die Fassung anwaltlich gegen das konkrete Anbieter- und Payment-Setup geprueft werden.</p>
+<p>Diese Erklaerung beschreibt die Datenverarbeitung der lokal-first App ZunaroDo.</p>
 <hr />
 <h2 id="1-verantwortlicher"><a href="#1-verantwortlicher" style="color:inherit;text-decoration:none">1. Verantwortlicher</a></h2>
 <p>Verantwortlicher fuer die Datenverarbeitung im Sinne der DSGVO ist:</p>
@@ -87,17 +87,18 @@ main{padding:24px;}
 <h2 id="4-optionale-cloud-dienste"><a href="#4-optionale-cloud-dienste" style="color:inherit;text-decoration:none">4. Optionale Cloud-Dienste</a></h2>
 <p>Folgende Dienste sind standardmaessig <strong>deaktiviert</strong> und werden nur nach ausdruecklicher Konfiguration durch den Nutzer aktiv:</p>
 <h3 id="41-google-gemini-ki-assistent"><a href="#41-google-gemini-ki-assistent" style="color:inherit;text-decoration:none">4.1 Google Gemini (KI-Assistent)</a></h3>
-<p>Wenn <code>GOOGLE_API_KEY</code> gesetzt ist, werden die Nutzer-Eingaben an die Chat-Funktion an Google ([Google Ireland Ltd., Dublin]) uebertragen. Datenschutzerklaerung: &lt;https://policies.google.com/privacy&gt;.</p>
+<p>Wenn <code>GOOGLE_API_KEY</code> gesetzt ist, werden die Nutzer-Eingaben an die Chat-Funktion an Google uebertragen (Vertragspartner: Google Ireland Ltd., Dublin; die Verarbeitung erfolgt auch auf Servern der Google LLC in den USA). Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie durch das aktive Setzen des API-Keys erteilen und jederzeit durch Entfernen der Konfiguration widerrufen koennen. Die Uebermittlung in die USA stuetzt sich auf den Angemessenheits- beschluss zum EU-US Data Privacy Framework (Art. 45 DSGVO), unter dem Google zertifiziert ist. Datenschutzerklaerung: &lt;https://policies.google.com/privacy&gt;.</p>
 <h3 id="42-mehrgeraete-sync"><a href="#42-mehrgeraete-sync" style="color:inherit;text-decoration:none">4.2 Mehrgeraete-Sync</a></h3>
 <p>Sync-Daten werden entweder in einem geteilten Ordner (Dropbox/OneDrive</p>
 <ul><li>jeweils eigener Datenschutzhinweis des Anbieters) oder zu einem</li></ul>
-<p>selbst gehosteten HTTP/HTTPS-Sync-Server gespiegelt. Ohne Konfiguration findet keine Synchronisation statt.</p>
+<p>selbst gehosteten HTTP/HTTPS-Sync-Server gespiegelt. Ohne Konfiguration findet keine Synchronisation statt. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) durch aktive Einrichtung des Sync; jederzeit widerrufbar durch Deaktivieren der Synchronisation.</p>
 <h3 id="43-imap-mail-import"><a href="#43-imap-mail-import" style="color:inherit;text-decoration:none">4.3 IMAP-Mail-Import</a></h3>
-<p>Wenn <code>ALLTAGSHELFER_IMAP_*</code> konfiguriert ist, werden Mails vom angegebenen Server abgerufen und lokal in Vorschlaege umgewandelt. Anmeldedaten verbleiben auf dem Endgeraet.</p>
+<p>Wenn <code>ALLTAGSHELFER_IMAP_*</code> konfiguriert ist, werden Mails vom angegebenen Server abgerufen und lokal in Vorschlaege umgewandelt. Anmeldedaten verbleiben auf dem Endgeraet. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) durch aktive Konfiguration; jederzeit widerrufbar durch Entfernen der Zugangsdaten.</p>
 <h3 id="44-bezahldienstleister-lizenz-aktivierung"><a href="#44-bezahldienstleister-lizenz-aktivierung" style="color:inherit;text-decoration:none">4.4 Bezahldienstleister (Lizenz-Aktivierung)</a></h3>
 <p>Fuer den Erwerb einer Pro-Lizenz kann der Anbieter Paddle oder Lemon Squeezy als Merchant of Record nutzen. Dort gilt deren jeweilige Datenschutzerklaerung:</p>
 <ul><li>Paddle: &lt;https://www.paddle.com/legal/privacy&gt;</li><li>Lemon Squeezy: &lt;https://www.lemonsqueezy.com/privacy&gt;</li></ul>
-<p>Wir erhalten vom Bezahldienstleister: Kunden-ID, Abo-Status, Ablaufdatum.</p>
+<p>Beim Kauf ueber Google Play uebernimmt Google (Google Ireland Ltd. bzw. Google Commerce Ltd.) die Zahlungsabwicklung; es gilt die Google-Datenschutzerklaerung: &lt;https://policies.google.com/privacy&gt;.</p>
+<p>Wir erhalten vom Bezahldienstleister bzw. von Google Play: Kunden-ID, Abo-Status, Ablaufdatum - keine Zahlungsdaten (Kontonummern, Kreditkarten) und keine Rechnungsanschrift.</p>
 <h2 id="5-ki-verarbeitung-gemini"><a href="#5-ki-verarbeitung-gemini" style="color:inherit;text-decoration:none">5. KI-Verarbeitung (Gemini)</a></h2>
 <p>Bei aktivem Gemini werden folgende Daten an Google uebertragen:</p>
 <ul><li>die konkrete Nutzer-Anfrage im Chat</li><li>ggf. zusammengefasster Kontext aus der App (z.B. anstehende Termine)</li></ul>
@@ -110,15 +111,17 @@ main{padding:24px;}
 <p>Sie haben das Recht auf:</p>
 <ul><li><strong>Auskunft</strong> (Art. 15): Was haben wir ueber Sie gespeichert?</li><li><strong>Berichtigung</strong> (Art. 16): Korrektur falscher Daten.</li><li><strong>Loeschung</strong> (Art. 17): Loeschung Ihrer Daten. Die App bietet einen</li></ul>
 <p>vollstaendigen In-App-Loeschpfad: <strong>"Mehr" -&gt; "Alle Daten loeschen"</strong>    leert die lokale Datenbank und alle App-Verzeichnisse unwiderruflich    (es gibt kein Server-Konto, daher ist keine serverseitige Loeschung    noetig). Alternativ entfernt die Deinstallation alle lokalen Daten;    Lizenz-/Zahlungsdaten loeschen wir auf Anfrage per Mail.</p>
-<ul><li><strong>Einschraenkung</strong> (Art. 18) und <strong>Widerspruch</strong> (Art. 21).</li><li><strong>Datenuebertragbarkeit</strong> (Art. 20): CSV-Export ist in der App</li></ul>
-<p>eingebaut (<code>__main__.py --export</code>).</p>
+<ul><li><strong>Einschraenkung der Verarbeitung</strong> (Art. 18).</li><li><strong>Datenuebertragbarkeit</strong> (Art. 20): CSV-/JSON-Export ist in der App</li></ul>
+<p>eingebaut (Android: "Mehr" -&gt; "Daten exportieren"; Desktop    zusaetzlich ueber die Kommandozeile).</p>
 <ul><li><strong>Beschwerde bei der Aufsichtsbehoerde</strong> (Art. 77).</li></ul>
+<p><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Soweit Daten auf Grundlage berechtigter Interessen verarbeitet werden (lokale Crash-Logs), koennen Sie dieser Verarbeitung jederzeit widersprechen.</p>
+<p>Die Bereitstellung Ihrer Daten ist freiwillig; ohne sie koennen einzelne Funktionen (z.B. Erinnerungen oder Auswertungen) nicht genutzt werden.</p>
 <h2 id="8-speicherdauer"><a href="#8-speicherdauer" style="color:inherit;text-decoration:none">8. Speicherdauer</a></h2>
-<ul><li>Lokale Nutzdaten: bis zur Loeschung durch den Nutzer.</li><li>Lizenz-/Zahlungsdaten: bis 10 Jahre nach Ablauf der Lizenz</li></ul>
-<p>(handelsrechtliche Aufbewahrungsfrist).</p>
+<ul><li>Lokale Nutzdaten: bis zur Loeschung durch den Nutzer.</li><li>Lizenz-/Zahlungsbelege: solange gesetzliche (insbesondere</li></ul>
+<p>steuerrechtliche) Aufbewahrungspflichten bestehen (§147 AO,   derzeit bis zu 8 Jahre fuer Belege). Zahlungsdaten selbst liegen   beim Bezahldienstleister und unterliegen dessen Fristen.</p>
 <h2 id="9-aenderungen-dieser-erklaerung"><a href="#9-aenderungen-dieser-erklaerung" style="color:inherit;text-decoration:none">9. Aenderungen dieser Erklaerung</a></h2>
 <p>Wir behalten uns vor, diese Datenschutzerklaerung anzupassen, um sie an geaenderte Rechtslagen oder neue Funktionen anzupassen. Die jeweils aktuelle Version finden Sie in der App unter Einstellungen -&gt; Datenschutz.</p>
-<p>Stand: 2026-05-26</p>
+<p>Stand: 2026-07-02</p>
   </article></main>
 </body>
 </html>

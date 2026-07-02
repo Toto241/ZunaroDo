@@ -24,6 +24,7 @@ Alle relevanten Aenderungen am Projekt - chronologisch absteigend.
 
 ### Geändert
 
+- **Rechtstexte redaktionell bereinigt** (nach Multi-Agent-Review; Klausel-Neufassungen als Anwalts-Entwurf unter `docs/legal/ANWALTSENTWURF_KLAUSELN.md`): EU-ODR-Verweis entfernt (Plattform seit 20.07.2025 abgeschaltet), falsches `§7 DDG`-Zitat neutralisiert, interne Redaktionsvermerke aus allen ausgelieferten Texten entfernt, `AGB_en.md` spiegelt jetzt alle 10 Paragraphen der verbindlichen DE-Fassung, `DATENSCHUTZ.md` um Gemini-Drittlandtransfer (USA/DPF), Rechtsgrundlagen der optionalen Dienste, Google Play Billing, korrekte Aufbewahrungsfristen (§147 AO) und In-App-Exportpfad ergaenzt.
 - **Identitaet vereinheitlicht** — `legal/provider.yml`, alle `legal/*.md`, `SECURITY.md`, `pyproject.toml`, `site/` und `playstore.yml` zeigen auf `Toto241/ZunaroDo` mit erreichbarer Support-/Impressum-Mail (vorher tote `zunarodo.github.io`-Adressen bzw. noreply); `AGB_en.md` finalisiert.
 - **CI verpflichtend + gruen** — `ui-runtime.yml` ohne `continue-on-error` (Boot-Crash macht CI rot); gitleaks-Allowlist um das SQLCipher-Test-Fixture ergaenzt (woechentlicher Scan wieder gruen); Doppellaeufe auf PR-Branches abgestellt.
 - **Branding-Reste** — letzte nutzersichtbare „Alltagshelfer"-Stellen (Dialoge, Desktop-Notification, PDF-Jahresbericht, iCal-PRODID/CALNAME) auf ZunaroDo.
