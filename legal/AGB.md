@@ -1,14 +1,11 @@
 # Allgemeine Geschaeftsbedingungen (AGB)
 
-Vor Veroeffentlichung anwaltlich pruefen lassen. Anbieter-Stammdaten:
-`legal/provider.yml`.
-
 ---
 
 ## §1 Geltungsbereich
 
 (1) Diese AGB gelten fuer alle Vertraege zwischen ZunaroDo
-(nachfolgend "Anbieter") und Nutzern der Software "ZunaroDo" / "Alltagshelfer"
+(nachfolgend "Anbieter") und Nutzern der Software "ZunaroDo"
 (nachfolgend "App"), die ueber den App-Store, Play-Store oder direkt
 beim Anbieter abgeschlossen werden.
 
@@ -21,7 +18,7 @@ sei denn, der Anbieter stimmt ihrer Geltung schriftlich zu.
 Version zur Verfuegung. Der Funktionsumfang ergibt sich aus der
 Beschreibung im Store-Eintrag bzw. unter https://toto241.github.io/ZunaroDo/.
 
-(2) Es bestehen drei Nutzungsmodelle (siehe README):
+(2) Es bestehen drei Nutzungsmodelle:
 
 - **Free:** kostenlos, eingeschraenkter Funktionsumfang (1 Person,
   2 Module, kein KI, kein Sync).
@@ -66,9 +63,9 @@ nicht editierbar sind.
 
 ## §6 Widerrufsrecht
 
-Verbraucher haben ein 14-taegiges Widerrufsrecht. Naeheres siehe
-`WIDERRUF.md` bzw. die Widerrufsbelehrung in der App vor Vertrags-
-abschluss.
+Verbraucher haben ein 14-taegiges Widerrufsrecht. Naeheres regelt die
+Widerrufsbelehrung, die in der App (Menue "Mehr") einsehbar ist und
+vor Vertragsabschluss angezeigt wird.
 
 ## §7 Nutzungsrechte
 
@@ -118,4 +115,4 @@ hat, entzogen wird.
 (2) Sollte eine Bestimmung dieser AGB unwirksam sein, beruehrt dies
 die Wirksamkeit der uebrigen Bestimmungen nicht.
 
-Stand: 2026-05-30
+Stand: 2026-07-02

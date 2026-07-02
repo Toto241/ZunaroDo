@@ -1,8 +1,7 @@
 # Datenschutzerklaerung
 
 Diese Erklaerung beschreibt die Datenverarbeitung der lokal-first App
-ZunaroDo. Vor Veroeffentlichung im Store sollte die Fassung anwaltlich
-gegen das konkrete Anbieter- und Payment-Setup geprueft werden.
+ZunaroDo.
 
 ---
 
@@ -40,19 +39,30 @@ nach ausdruecklicher Konfiguration durch den Nutzer aktiv:
 
 ### 4.1 Google Gemini (KI-Assistent)
 Wenn `GOOGLE_API_KEY` gesetzt ist, werden die Nutzer-Eingaben an die
-Chat-Funktion an Google ([Google Ireland Ltd., Dublin]) uebertragen.
+Chat-Funktion an Google uebertragen (Vertragspartner: Google Ireland
+Ltd., Dublin; die Verarbeitung erfolgt auch auf Servern der Google LLC
+in den USA). Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1
+lit. a DSGVO), die Sie durch das aktive Setzen des API-Keys erteilen
+und jederzeit durch Entfernen der Konfiguration widerrufen koennen.
+Die Uebermittlung in die USA stuetzt sich auf den Angemessenheits-
+beschluss zum EU-US Data Privacy Framework (Art. 45 DSGVO), unter dem
+Google zertifiziert ist.
 Datenschutzerklaerung: <https://policies.google.com/privacy>.
 
 ### 4.2 Mehrgeraete-Sync
 Sync-Daten werden entweder in einem geteilten Ordner (Dropbox/OneDrive
 - jeweils eigener Datenschutzhinweis des Anbieters) oder zu einem
 selbst gehosteten HTTP/HTTPS-Sync-Server gespiegelt. Ohne Konfiguration
-findet keine Synchronisation statt.
+findet keine Synchronisation statt. Rechtsgrundlage ist Ihre
+Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) durch aktive Einrichtung des
+Sync; jederzeit widerrufbar durch Deaktivieren der Synchronisation.
 
 ### 4.3 IMAP-Mail-Import
 Wenn `ALLTAGSHELFER_IMAP_*` konfiguriert ist, werden Mails vom
 angegebenen Server abgerufen und lokal in Vorschlaege umgewandelt.
-Anmeldedaten verbleiben auf dem Endgeraet.
+Anmeldedaten verbleiben auf dem Endgeraet. Rechtsgrundlage ist Ihre
+Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) durch aktive Konfiguration;
+jederzeit widerrufbar durch Entfernen der Zugangsdaten.
 
 ### 4.4 Bezahldienstleister (Lizenz-Aktivierung)
 Fuer den Erwerb einer Pro-Lizenz kann der Anbieter Paddle oder Lemon
@@ -61,7 +71,13 @@ Datenschutzerklaerung:
 - Paddle: <https://www.paddle.com/legal/privacy>
 - Lemon Squeezy: <https://www.lemonsqueezy.com/privacy>
 
-Wir erhalten vom Bezahldienstleister: Kunden-ID, Abo-Status, Ablaufdatum.
+Beim Kauf ueber Google Play uebernimmt Google (Google Ireland Ltd.
+bzw. Google Commerce Ltd.) die Zahlungsabwicklung; es gilt die
+Google-Datenschutzerklaerung: <https://policies.google.com/privacy>.
+
+Wir erhalten vom Bezahldienstleister bzw. von Google Play: Kunden-ID,
+Abo-Status, Ablaufdatum - keine Zahlungsdaten (Kontonummern,
+Kreditkarten) und keine Rechnungsanschrift.
 
 ## 5. KI-Verarbeitung (Gemini)
 
@@ -95,16 +111,27 @@ Sie haben das Recht auf:
    (es gibt kein Server-Konto, daher ist keine serverseitige Loeschung
    noetig). Alternativ entfernt die Deinstallation alle lokalen Daten;
    Lizenz-/Zahlungsdaten loeschen wir auf Anfrage per Mail.
-- **Einschraenkung** (Art. 18) und **Widerspruch** (Art. 21).
-- **Datenuebertragbarkeit** (Art. 20): CSV-Export ist in der App
-   eingebaut (`__main__.py --export`).
+- **Einschraenkung der Verarbeitung** (Art. 18).
+- **Datenuebertragbarkeit** (Art. 20): CSV-/JSON-Export ist in der App
+   eingebaut (Android: "Mehr" -> "Daten exportieren"; Desktop
+   zusaetzlich ueber die Kommandozeile).
 - **Beschwerde bei der Aufsichtsbehoerde** (Art. 77).
+
+**Widerspruchsrecht (Art. 21 DSGVO):** Soweit Daten auf Grundlage
+berechtigter Interessen verarbeitet werden (lokale Crash-Logs),
+koennen Sie dieser Verarbeitung jederzeit widersprechen.
+
+Die Bereitstellung Ihrer Daten ist freiwillig; ohne sie koennen
+einzelne Funktionen (z.B. Erinnerungen oder Auswertungen) nicht
+genutzt werden.
 
 ## 8. Speicherdauer
 
 - Lokale Nutzdaten: bis zur Loeschung durch den Nutzer.
-- Lizenz-/Zahlungsdaten: bis 10 Jahre nach Ablauf der Lizenz
-  (handelsrechtliche Aufbewahrungsfrist).
+- Lizenz-/Zahlungsbelege: solange gesetzliche (insbesondere
+  steuerrechtliche) Aufbewahrungspflichten bestehen (§147 AO,
+  derzeit bis zu 8 Jahre fuer Belege). Zahlungsdaten selbst liegen
+  beim Bezahldienstleister und unterliegen dessen Fristen.
 
 ## 9. Aenderungen dieser Erklaerung
 
@@ -113,4 +140,4 @@ an geaenderte Rechtslagen oder neue Funktionen anzupassen. Die
 jeweils aktuelle Version finden Sie in der App unter
 Einstellungen -> Datenschutz.
 
-Stand: 2026-05-26
+Stand: 2026-07-02

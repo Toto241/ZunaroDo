@@ -22,9 +22,5 @@ ZunaroDo open-source project (contact see above)
 
 ## Dispute resolution
 
-The European Commission provides a platform for online dispute resolution (ODR):
-<https://ec.europa.eu/consumers/odr/>.  
-Our email address can be found above.
-
-We are not willing or obliged to participate in dispute resolution proceedings
-before a consumer arbitration board.
+We are neither obliged nor willing to participate in dispute resolution
+proceedings before a consumer arbitration board.

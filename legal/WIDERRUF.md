@@ -1,9 +1,5 @@
 # Widerrufsbelehrung
 
-Der nachstehende Text orientiert sich am Mustertext der Anlage 1 zu
-Art. 246a §1 Abs. 2 Satz 1 Nr. 1 und 2 EGBGB. Vor Veroeffentlichung
-anwaltlich pruefen lassen.
-
 ---
 
 ## Widerrufsrecht
@@ -74,7 +70,7 @@ Formular aus und senden Sie es zurueck.)
 >
 > Hiermit widerrufe(n) ich/wir den von mir/uns abgeschlossenen Vertrag
 > ueber die Bereitstellung der folgenden digitalen Inhalte: Pro-Lizenz
-> ZunaroDo / Alltagshelfer
+> ZunaroDo
 >
 > Bestellt am: ________________________
 >
