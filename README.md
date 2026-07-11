@@ -62,7 +62,7 @@ ALLTAGSHELFER_SYNC_DIR=C:\Users\me\Dropbox\alltagshelfer python gui.py
 
 # Oder via HTTP-Sync-Server
 python __main__.py --sync-server --port 5151
-ALLTAGSHELFER_SYNC_URL=http://server:5151 python gui.py
+ALLTAGSHELFER_SYNC_URL=https://server:5151 python gui.py
 
 # Server mit TLS und Token
 python __main__.py --sync-server --port 5151 \

@@ -32,16 +32,17 @@ Log-Kompaktierung:
 from __future__ import annotations
 
 import copy
+import ipaddress
 import json
 import logging
 import os
 import threading
-import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Protocol
+from urllib.parse import urlsplit
 
 from core.interface import ModuleRegistry
 
@@ -50,6 +51,40 @@ log = logging.getLogger(__name__)
 
 # Weiche Obergrenze fuer Log-Zeilen, bevor automatisch kompaktiert wird.
 MAX_LOG_LINES = 5000
+
+
+def _validate_sync_base_url(value: str) -> str:
+    """Accept HTTPS endpoints and cleartext HTTP only on loopback.
+
+    The URL is used by ``urllib`` for both reads and writes, so accepting
+    arbitrary schemes would also enable local-file/custom-handler access.
+    Credentials belong in ``ALLTAGSHELFER_SYNC_TOKEN`` and are deliberately
+    rejected when embedded in the URL.
+    """
+    candidate = value.strip().rstrip("/")
+    try:
+        parsed = urlsplit(candidate)
+        host = parsed.hostname
+        port = parsed.port  # validates malformed/out-of-range ports
+    except ValueError as exc:
+        raise ValueError("Ungueltige Sync-URL") from exc
+    if parsed.scheme not in {"http", "https"} or not host:
+        raise ValueError("Sync-URL muss http:// oder https:// verwenden")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("Zugangsdaten gehoeren in ALLTAGSHELFER_SYNC_TOKEN")
+    if parsed.query or parsed.fragment:
+        raise ValueError("Sync-URL darf keinen Query-String oder Fragment enthalten")
+    if parsed.scheme == "http":
+        is_loopback = host.lower() == "localhost"
+        if not is_loopback:
+            try:
+                is_loopback = ipaddress.ip_address(host).is_loopback
+            except ValueError:
+                is_loopback = False
+        if not is_loopback:
+            raise ValueError("Remote-Sync erfordert HTTPS")
+    _ = port
+    return candidate
 
 
 # Welche Capabilities werden synchronisiert? Alle schreibenden
@@ -447,7 +482,7 @@ class HttpSyncProvider:
     def __init__(self, base_url: str, device_id: str,
                  token: Optional[str] = None,
                  local_state_path: Optional[Path] = None):
-        self.base_url = base_url.rstrip("/")
+        self.base_url = _validate_sync_base_url(base_url)
         self.device_id = device_id
         self.token = token
         self.seen_path = local_state_path or Path("sync_seen.json")
@@ -487,7 +522,8 @@ class HttpSyncProvider:
             self.base_url + "/events",
             data=body, headers=self._headers(), method="POST")
         try:
-            urllib.request.urlopen(req, timeout=10).read()
+            # The constructor restricts the URL to HTTP(S).
+            urllib.request.urlopen(req, timeout=10).read()  # nosec B310
             with self._lock:
                 self._seen.add(event.event_id)
                 self._save_seen_unlocked()
@@ -503,7 +539,8 @@ class HttpSyncProvider:
         req = urllib.request.Request(
             f"{self.base_url}/events",
             headers=self._headers())
-        with urllib.request.urlopen(req, timeout=10) as response:
+        # The constructor restricts the URL to HTTP(S).
+        with urllib.request.urlopen(req, timeout=10) as response:  # nosec B310
             data = json.loads(response.read().decode("utf-8"))
         return [SyncEvent.from_dict(e) for e in data.get("events", [])]
 

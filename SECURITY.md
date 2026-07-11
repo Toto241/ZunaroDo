@@ -71,7 +71,8 @@ Offenlegung nach Behebung.
 - DB-Verschluesselung aktivieren, wenn das Geraet geteilt/mobil ist
   (`ALLTAGSHELFER_DB_KEY`).
 - Sync-Server nur mit TLS + Token betreiben und das `/data`-Volume schuetzen
-  (siehe `Dockerfile`).
+  (siehe `Dockerfile`; `ALLTAGSHELFER_SYNC_URL` akzeptiert Klartext-HTTP nur
+  fuer Loopback).
 - Den Gemini-Key nur setzen, wenn Cloud-KI gewuenscht ist; sonst Offline-Modus.
 
 ## Unterstuetzte Versionen

@@ -24,7 +24,7 @@ So startest du den Server:
 
 und im Client:
 
-    ALLTAGSHELFER_SYNC_URL=http://server:5151 python gui.py
+    ALLTAGSHELFER_SYNC_URL=https://server:5151 python gui.py
 """
 from __future__ import annotations
 

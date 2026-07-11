@@ -35,28 +35,40 @@ pytestmark = [pytest.mark.concept, pytest.mark.negative]
 # ---------------------------------------------------------------------------
 class _FailingHandler(http.server.BaseHTTPRequestHandler):
     """Antwortet immer mit 500."""
-    def log_message(self, *args, **kwargs): pass     # quiet
+    def log_message(self, *args, **kwargs):
+        pass     # quiet
+
     def do_GET(self):
-        self.send_response(500); self.end_headers()
+        self.send_response(500)
+        self.end_headers()
         self.wfile.write(b"boom")
+
     def do_POST(self):
-        self.send_response(500); self.end_headers()
+        self.send_response(500)
+        self.end_headers()
         self.wfile.write(b"boom")
 
 
 class _GarbageHandler(http.server.BaseHTTPRequestHandler):
     """Antwortet mit 200, aber komplett kaputtem Body (HTML statt JSON)."""
-    def log_message(self, *args, **kwargs): pass
+    def log_message(self, *args, **kwargs):
+        pass
+
     def do_GET(self):
-        self.send_response(200); self.end_headers()
+        self.send_response(200)
+        self.end_headers()
         self.wfile.write(b"<html>nope</html>")
+
     def do_POST(self):
-        self.send_response(200); self.end_headers()
+        self.send_response(200)
+        self.end_headers()
 
 
 def _start_server(handler_cls) -> tuple[socketserver.TCPServer, str]:
-    sock = socket.socket(); sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]; sock.close()
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
     server = socketserver.TCPServer(("127.0.0.1", port), handler_cls)
     server.timeout = 1
     t = threading.Thread(target=server.serve_forever, daemon=True)
@@ -69,6 +81,31 @@ def _event(ev_id: str = "ev-1") -> SyncEvent:
                       lamport=1, timestamp="2026-05-20T10:00:00Z",
                       capability="family.add_member",
                       args={"name": "Anna"})
+
+
+@pytest.mark.parametrize("url", [
+    "file:///tmp/events",
+    "ftp://sync.example/events",
+    "http://sync.example:5151",
+    "https://user:secret@sync.example",
+    "https://sync.example?token=secret",
+])
+def test_NB02_unsafe_sync_urls_are_rejected(url: str, tmp_path: Path):
+    with pytest.raises(ValueError):
+        HttpSyncProvider(url, "dev-X",
+                         local_state_path=tmp_path / "sync_seen.json")
+
+
+@pytest.mark.parametrize("url", [
+    "http://localhost:5151",
+    "http://127.0.0.1:5151",
+    "http://[::1]:5151",
+    "https://sync.example:5151/base",
+])
+def test_NB02_secure_sync_urls_are_accepted(url: str, tmp_path: Path):
+    provider = HttpSyncProvider(
+        url, "dev-X", local_state_path=tmp_path / "sync_seen.json")
+    assert provider.base_url == url
 
 
 # ---------------------------------------------------------------------------
@@ -126,7 +163,8 @@ def test_NB04_garbage_response_is_handled(tmp_path: Path):
 # N-B-06 Offline-Edit + Datei-Sync (FileProvider als Stand-in)
 # ---------------------------------------------------------------------------
 def test_NB06_offline_then_sync_round_trips_events(tmp_path: Path):
-    sync_dir = tmp_path / "sync"; sync_dir.mkdir()
+    sync_dir = tmp_path / "sync"
+    sync_dir.mkdir()
     a = FileSyncProvider(
         sync_dir=str(sync_dir), device_id="A",
         local_seen_path=tmp_path / "sa.json")
@@ -148,7 +186,8 @@ def test_NB06_offline_then_sync_round_trips_events(tmp_path: Path):
 def test_NB06_corrupt_log_lines_are_skipped(tmp_path: Path):
     """Eine kaputte Zeile im JSONL-Log darf den gesamten Sync nicht
     sprengen - die fehlerhafte Zeile wird uebersprungen."""
-    sync_dir = tmp_path / "sync"; sync_dir.mkdir()
+    sync_dir = tmp_path / "sync"
+    sync_dir.mkdir()
     log = sync_dir / "sync_events.jsonl"
     log.write_text(
         '{"event_id":"good","device_id":"A","lamport":1,'
@@ -168,7 +207,8 @@ def test_NB06_corrupt_log_lines_are_skipped(tmp_path: Path):
 # N-B-07 Last-Write-Wins-Konflikt
 # ---------------------------------------------------------------------------
 def test_NB07_lww_orders_by_lamport_then_time(tmp_path: Path):
-    sync_dir = tmp_path / "sync"; sync_dir.mkdir()
+    sync_dir = tmp_path / "sync"
+    sync_dir.mkdir()
     a = FileSyncProvider(sync_dir=str(sync_dir), device_id="A",
                           local_seen_path=tmp_path / "sa.json")
     b = FileSyncProvider(sync_dir=str(sync_dir), device_id="B",

@@ -34,12 +34,41 @@ import json
 import os
 import platform
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_JSON = REPO_ROOT / "tests" / "concept" / "reports" / "protocol.json"
 DEFAULT_HTML = REPO_ROOT / "tests" / "concept" / "reports" / "dashboard.html"
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    """Write generated HTML without exposing partially written files.
+
+    Dashboard rendering can be triggered by tests, the control panel and CI
+    at nearly the same time.  A unique sibling file plus ``os.replace`` avoids
+    Windows sharing violations and keeps readers on the previous complete
+    artifact until the replacement is ready.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+            stream.write(content)
+        for attempt in range(3):
+            try:
+                os.replace(temp_path, path)
+                return
+            except OSError:
+                if attempt == 2:
+                    raise
+                time.sleep(0.02 * (attempt + 1))
+    finally:
+        temp_path.unlink(missing_ok=True)
 
 
 # Konzept-Bereiche aus UI_CONCEPT.md / TESTING.md
@@ -643,7 +672,7 @@ def _render_companion_docs(source_path: Path) -> dict[str, Path]:
                 back_label="← zurueck zum Dashboard")
         except Exception:
             continue
-        html_out.write_text(content, encoding="utf-8")
+        _atomic_write_text(html_out, content)
         out_map[name] = html_out
 
     # Dynamische Doku aus der zentralen Open-Items-Quelle. Nur rendern,
@@ -660,7 +689,7 @@ def _render_companion_docs(source_path: Path) -> dict[str, Path]:
                 markdown_text=to_markdown(),
                 back_link="dashboard.html",
                 back_label="← zurueck zum Dashboard")
-            manual_html.write_text(content, encoding="utf-8")
+            _atomic_write_text(manual_html, content)
             out_map["OFFENE_MANUELLE_SCHRITTE.md"] = manual_html
         except Exception:
             pass
@@ -1236,8 +1265,6 @@ def _index_landing_html(data: dict, dashboard_rel: str) -> str:
     totals = data.get("totals", {}) or {}
     by_marker = data.get("by_marker", {}) or {}
     base = REPO_ROOT
-    rendered_base = REPO_ROOT / "tests" / "concept" / "reports"
-
     # Quick-Links (relativ zum Projekt-Root)
     quick = [
         ("📊  Dashboard oeffnen",
