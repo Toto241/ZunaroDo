@@ -91,7 +91,10 @@ Schema-Aenderung erfordert:
 - `main` ist immer gruen (CI laeuft).
 - Feature-Branches: `feat/<knappes-thema>`, Bugfix-Branches: `fix/<thema>`.
 - Commits in der Imperativ-Form (`add`, `fix`, `refactor`).
-- Vor dem Push: `python -m unittest discover tests` und `compileall`.
+- Vor dem Push: `python -m unittest discover tests`, `python -m compileall -q .`,
+  `python -m mypy core modules services`, `python -m ruff check .` und
+  `python -m bandit -q -ll -r app_core core modules services mobile
+  admin_tool_gui.py assistant.py database.py gui.py main.py models.py`.
 
 ## Was du *nicht* tun solltest
 

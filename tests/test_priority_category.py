@@ -15,7 +15,6 @@ import tempfile
 import unittest
 
 from database import Database, FamilyRepository
-from models import HouseholdOrder
 
 from tests.test_smoke import _build_system
 

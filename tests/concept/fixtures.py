@@ -25,8 +25,8 @@ from database import (CalendarRepository, ContractRepository, Database,
                       ExpenseRepository, FamilyRepository, NoteRepository,
                       SettingsRepository, ShoppingRepository,
                       SocialRepository)
-from models import (CalendarEvent, Contract, Expense, FamilyMember,
-                    HouseholdOrder, HouseholdTask, ShoppingItem)
+from models import (CalendarEvent, Expense, FamilyMember,
+                    HouseholdOrder, HouseholdTask)
 
 
 # ---------------------------------------------------------------------------

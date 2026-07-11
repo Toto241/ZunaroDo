@@ -53,7 +53,7 @@ from services.licensing import (ANNUAL_DISCOUNT_RATE, FAMILY_PERSONS_CAP,
                                  format_quote_de, load_license,
                                  mark_grandfathered, recommended_tier,
                                  save_license, start_trial)
-from services.llm import LLMAnswer, ToolCall, TokenUsage
+from services.llm import LLMAnswer, TokenUsage
 from services.output import OutputService
 from services.sync import (DEFAULT_SYNCED_CAPABILITIES, FileSyncProvider,
                             HttpSyncProvider, SyncEvent, SyncedRegistry,
@@ -773,7 +773,6 @@ class TestInboxExtractText(unittest.TestCase):
     """Fix 8: _extract_text muss bei None-Payload nicht crashen."""
 
     def test_empty_payload_returns_empty_string(self) -> None:
-        import email
         from email.message import EmailMessage
         from modules.inbox import InboxModule
         # Eine leere Mail (kein Payload)
@@ -838,8 +837,6 @@ class TestCompleteTaskCatchUp(unittest.TestCase):
             "assignees": ["Anna", "Bernd"], "first_due": old_due})
         task_id = self.registry.dispatch(
             "family.tasks", {})["tasks"][0]["id"]
-        before = self.registry.dispatch(
-            "family.tasks", {})["tasks"][0]["current_assignee"]
         self.registry.dispatch("family.complete_task",
                                 {"task_id": task_id})
         after = self.registry.dispatch("family.tasks",
@@ -1915,8 +1912,8 @@ class TestNotesModule(unittest.TestCase):
         self.assertEqual(r["status"], "angelegt")
         note_id = r["note"]["id"]
         # Auflisten
-        l = self.registry.dispatch("notes.list", {})
-        self.assertEqual(l["count"], 1)
+        listed = self.registry.dispatch("notes.list", {})
+        self.assertEqual(listed["count"], 1)
         # Aktualisieren
         u = self.registry.dispatch("notes.update", {
             "note_id": note_id, "content": "Geaendert"})
@@ -2076,8 +2073,7 @@ class TestLamportCrdt(unittest.TestCase):
 
     def test_replay_order_uses_lamport(self) -> None:
         """Bei zwei Geraeten zaehlt der Lamport - nicht die Wall-Clock."""
-        from services.sync import (FileSyncProvider, SyncEvent,
-                                     install_sync_hook)
+        from services.sync import (FileSyncProvider, SyncEvent)
         shared = self.root / "shared"
         shared.mkdir()
         # Geraet A schreibt Event mit hoeherem Lamport
@@ -2269,9 +2265,7 @@ class TestReviewFixes(unittest.TestCase):
 
     # ---- H1: _initial_lamport_value nur eigene Events -------------------
     def test_initial_lamport_ignores_other_devices(self) -> None:
-        from services.sync import (FileSyncProvider, LamportClock,
-                                     SyncEvent, SyncedRegistry,
-                                     install_sync_hook)
+        from services.sync import (FileSyncProvider, SyncEvent)
         shared = self.tmp / "shared"
         shared.mkdir()
         log = shared / "sync_events.jsonl"
@@ -3633,7 +3627,6 @@ class TestLicensing(unittest.TestCase):
         # Critical-Fix: load_license darf abgelaufenes Token NICHT loeschen.
         from datetime import datetime, timedelta, timezone
         from services.license_token import (CRYPTO_AVAILABLE,
-                                              DEFAULT_PUBLIC_KEY_HEX,
                                               LicenseToken,
                                               generate_keypair, sign_token)
         if not CRYPTO_AVAILABLE:

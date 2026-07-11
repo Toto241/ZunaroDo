@@ -20,8 +20,12 @@ import os
 import sqlite3
 import threading
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
-from typing import Iterable, Optional
+from typing import Optional
+
+from models import (AssistantLogEntry, AuditLogEntry, CalendarEvent,
+                    Contract, DayEntry, Expense, FamilyMember,
+                    HouseholdOrder, HouseholdTask, Note, PriceMemory,
+                    Proposal, ShoppingItem, SocialContact, TaskTemplate)
 
 
 def _now_utc_iso() -> str:
@@ -47,11 +51,6 @@ def _existing_owner_id(conn, owner_id):
     row = conn.execute(
         "SELECT 1 FROM family_members WHERE id=?", (owner_id,)).fetchone()
     return owner_id if row else None
-
-from models import (AssistantLogEntry, AuditLogEntry, CalendarEvent,
-                    Contract, DayEntry, Expense, FamilyMember,
-                    HouseholdOrder, HouseholdTask, Note, PriceMemory,
-                    Proposal, ShoppingItem, SocialContact, TaskTemplate)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS contracts (
@@ -535,9 +534,14 @@ class Database:
                     # zusaetzlich defensiv auf Bezeichner-Form pruefen.
                     if not table.replace("_", "").isalnum():
                         continue
-                    before = self.conn.execute(
-                        f"SELECT COUNT(*) AS n FROM \"{table}\"").fetchone()["n"]
-                    self.conn.execute(f"DELETE FROM \"{table}\"")
+                    # SQLite cannot bind identifiers. The value comes from
+                    # sqlite_master and passed the identifier check above.
+                    count_query = (
+                        f"SELECT COUNT(*) AS n FROM \"{table}\""  # nosec B608
+                    )
+                    delete_query = f"DELETE FROM \"{table}\""  # nosec B608
+                    before = self.conn.execute(count_query).fetchone()["n"]
+                    self.conn.execute(delete_query)
                     report[table] = before
                 self.conn.commit()
             finally:

@@ -23,8 +23,7 @@ import pytest
 from core.interface import ModuleRegistry
 from database import (CalendarRepository, ContractRepository, Database,
                       ExpenseRepository, FamilyRepository, NoteRepository,
-                      ProposalRepository, SettingsRepository,
-                      ShoppingRepository, SocialRepository)
+                      ProposalRepository, ShoppingRepository, SocialRepository)
 from modules.calendar import CalendarModule
 from modules.contracts import ContractModule
 from modules.family import FamilyModule

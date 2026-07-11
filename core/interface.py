@@ -13,8 +13,8 @@ lose gekoppelt und beliebig erweiterbar.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Optional
+from dataclasses import dataclass
+from typing import Any, Callable, Optional
 
 from models import Event
 

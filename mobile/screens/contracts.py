@@ -66,7 +66,6 @@ class ContractsScreen(MDScreen):
         self.scroll.add_widget(self.container)
         root.add_widget(self.scroll)
 
-        fab_anchor = BoxLayout(size_hint=(1, None), height=dp(0))
         fab = MDFloatingActionButton(
             icon="plus",
             pos_hint={"right": 0.97, "y": 0.02},

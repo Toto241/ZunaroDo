@@ -377,6 +377,7 @@ details.test-item[open] > summary { background: var(--surface-muted); }
   <main style="padding:24px;">
     <article class="doc">
       <h1 id="release--und-compliance-center-admindeveloper-panel"><a href="#release--und-compliance-center-admindeveloper-panel" style="color:inherit;text-decoration:none">Release- und Compliance-Center (Admin/Developer-Panel)</a></h1>
+<blockquote><p><strong>Statushinweis:</strong> Dieses Dokument beschreibt ein optionales, nicht implementiertes QA-/Compliance-Cockpit. Es beschreibt nicht die Architektur der ZunaroDo-App und fuehrt keine Firebase-Abhaengigkeit fuer den Release ein. Die aktuelle Produktarchitektur ist in <code>ARCHITECTURE.md</code> dokumentiert; der vorhandene lokale HTML-Prototyp unter <code>tools/dashboard.py</code> arbeitet offline.</p></blockquote>
 <p>Stand: 2026-05-20. Begleitend zu <a href="TESTING.md">TESTING.md</a> und <a href="PLAYSTORE.md">PLAYSTORE.md</a>. Dieses Dokument ist die normative Grundlage zur Umsetzung eines professionellen QA-, Release- und Compliance-Cockpits für eine Android-App, die mit Kotlin, Jetpack Compose, Material 3, Firebase und der Google Play Console ausgeliefert wird.</p>
 <p>Das Panel ist <strong>Compose Multiplatform</strong> (Android + Desktop + Web mit Compose-for-Web), mit Backend in Kotlin/JVM (Ktor) und Firebase als Datenrücken. Es ist kein End-User-Frontend, sondern ein internes Werkzeug für den App-Ersteller, das QA-Lead, DPO und Release-Lead parallel nutzen.</p>
 <hr />

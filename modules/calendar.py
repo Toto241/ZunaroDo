@@ -14,7 +14,7 @@ Zwei Spezialfaelle, die das Modul von sich aus liefert:
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from typing import Iterable
 

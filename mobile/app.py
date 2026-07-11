@@ -14,7 +14,6 @@ absichtlich, damit ein App-Update keine Daten verliert.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 # Kivy/KivyMD sind nur auf Android und in einer dev-Umgebung mit

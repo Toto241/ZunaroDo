@@ -14,7 +14,6 @@ Es findet KEIN echter Google-Play-Aufruf statt (`--mock` erzwingt das).
 """
 from __future__ import annotations
 
-import json
 from copy import deepcopy
 from pathlib import Path
 

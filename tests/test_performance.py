@@ -14,10 +14,10 @@ import unittest
 import sys
 from datetime import date
 
-from database import (CalendarRepository, ContractRepository, Database,
+from database import (ContractRepository, Database,
                      ExpenseRepository, NoteRepository)
-from models import Contract, Event, Expense, Note
-from modules.contracts import ContractModule, next_cancellation_date
+from models import Contract, Expense, Note
+from modules.contracts import next_cancellation_date
 
 
 _SKIP_BULK_INSERT_ON_WINDOWS_CI = (

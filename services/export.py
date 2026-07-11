@@ -18,7 +18,7 @@ from typing import Any, Iterable
 
 from database import (CalendarRepository, ContractRepository,
                       ExpenseRepository, FamilyRepository,
-                      ProposalRepository, SocialRepository)
+                      SocialRepository)
 
 
 def _sanitize_cell(value: Any) -> Any:

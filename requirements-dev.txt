@@ -14,3 +14,7 @@ PyYAML>=6.0
 # Typecheck-Gate der CI (Workflow "CI" -> Step "Typecheck (mypy)").
 # Scope: core/, modules/, services/ - Konfig in pyproject.toml [tool.mypy].
 mypy>=1.5
+
+# Reproduzierbare statische Qualitaets- und Security-Gates der CI.
+ruff>=0.15,<1.0
+bandit>=1.9,<2.0

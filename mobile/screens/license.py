@@ -17,7 +17,6 @@ from kivymd.uix.screen import MDScreen
 from kivymd.uix.textfield import MDTextField
 from kivymd.uix.toolbar import MDTopAppBar
 
-from mobile.ui_text import t as _t
 from services.license_ui import (action_apply_token, action_start_trial,
                                   make_tier_status)
 

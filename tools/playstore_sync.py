@@ -140,7 +140,7 @@ def validate(config: dict) -> list[ValidationIssue]:
     ident = config.get("identity") or {}
     for fld in REQUIRED_IDENTITY:
         if not ident.get(fld):
-            err(f"identity.{fld}", f"Pflichtfeld fehlt oder leer.")
+            err(f"identity.{fld}", "Pflichtfeld fehlt oder leer.")
     pkg = ident.get("package_name", "")
     if pkg and not re.match(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$", pkg):
         err("identity.package_name",

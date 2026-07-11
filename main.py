@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Optional
 
 from assistant import Assistant
 from core.interface import ModuleRegistry
@@ -40,8 +39,7 @@ from services.logging_setup import configure_logging, get_logger
 from services.output import OutputService, SmtpConfig
 from services.profile import db_path, resolve_profile, state_dir
 from services.scheduler import ProactiveScheduler
-from services.sync import (FileSyncProvider, HttpSyncProvider,
-                            PeriodicSyncWorker, install_sync_hook)
+from services.sync import (PeriodicSyncWorker, install_sync_hook)
 
 
 def make_smtp_config(config: AppConfig) -> SmtpConfig | None:

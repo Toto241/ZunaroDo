@@ -76,11 +76,7 @@ def collect_diagnosis() -> dict:
     module_count = 0
     capability_count = 0
     try:
-        from database import (CalendarRepository, ContractRepository,
-                                Database, DayEntryRepository, ExpenseRepository,
-                                FamilyRepository, PriceMemoryRepository,
-                                ProposalRepository, ShoppingRepository,
-                                SocialRepository)
+        from database import (Database)
         from main import build_registry
         from services.output import OutputService
         tmp_db = Path("alltagshelfer_diag.tmpdb")

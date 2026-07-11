@@ -36,7 +36,6 @@ nur am Ort der Signatur kurz auf den Stack kommt.
 from __future__ import annotations
 
 import enum
-import hashlib
 from dataclasses import dataclass
 from typing import Optional
 

@@ -41,7 +41,8 @@ def main(argv: list[str] | None = None) -> int:
         if not langs:
             status = "fehlt!"
         else:
-            translated = [l for l in langs if l != DEFAULT_LANGUAGE]
+            translated = [lang for lang in langs
+                          if lang != DEFAULT_LANGUAGE]
             extra = (f" + {', '.join(translated)}" if translated
                      else " (nur Deutsch - Uebersetzungen ausstehend)")
             status = f"de{extra}"

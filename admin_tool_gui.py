@@ -22,7 +22,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 import tkinter as tk
-from tkinter import filedialog, messagebox, scrolledtext
+from tkinter import filedialog, scrolledtext
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 BUILD_MANAGER = PROJECT_ROOT / "android_build_manager.py"
@@ -283,7 +283,7 @@ class AdminGUI:
 
 def main():
     root = tk.Tk()
-    app = AdminGUI(root)
+    AdminGUI(root)
     root.mainloop()
 
 

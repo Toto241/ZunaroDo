@@ -22,7 +22,6 @@ from services.pairing import (
     InMemorySecureStore,
     KeyringSecureStore,
     SecureStore,
-    SecureStoreError,
     compute_fingerprint,
     default_secure_store,
     generate_identity,

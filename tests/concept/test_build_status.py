@@ -18,8 +18,7 @@ from pathlib import Path
 import pytest
 
 from tools.build_status import gather, main, to_dict
-from tools.dashboard import (DEFAULT_JSON, _build_center,
-                              _index_build_center, render_dashboard)
+from tools.dashboard import (DEFAULT_JSON, _index_build_center, render_dashboard)
 
 
 pytestmark = [pytest.mark.concept, pytest.mark.release_gate]

@@ -12,7 +12,6 @@ Tests stellen sicher, dass
 """
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -162,9 +161,7 @@ def test_html_does_not_contain_nested_anchors(synth_html):
     import re
     # Eine Heuristik: jeder schließende </a> sollte einen passenden
     # öffnenden <a haben, ohne dass davor ein weiteres <a kommt.
-    open_count = 0
     in_a = False
-    pos = 0
     for m in re.finditer(r"<a\b|</a>", synth_html):
         tag = m.group(0)
         if tag == "</a>":

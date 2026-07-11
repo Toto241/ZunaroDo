@@ -6,6 +6,8 @@ Alle relevanten Aenderungen am Projekt - chronologisch absteigend.
 
 ### Neu
 
+- **Verpflichtende Lint-/Security-Gates** — Ruff und Bandit (mittel/hoch) sind in Entwicklungsabhaengigkeiten und CI verdrahtet; der bestehende Python-Code ist lint-sauber.
+
 - **POST_NOTIFICATIONS-Laufzeitanfrage** — `services/android_permissions.py` fragt die Benachrichtigungs-Berechtigung auf Android 13+ beim App-Start an (`mobile/app.py::on_start`); ohne sie blieben Erinnerungen stumm. Desktop/Emulator: No-Op.
 - **In-App-Rechtstexte (Mobile)** — `mobile/screens/legal_doc.py`: Datenschutz/Impressum/AGB/Widerruf im „Mehr"-Screen, sprachaufgeloest ueber `services/legal.py`; `legal.*`-Keys in allen 8 Vollsprachen.
 - **mypy-Gate in der CI** — neuer Typecheck-Step ueber `core/ modules/ services/`; alle Bestandsbefunde behoben (u.a. falsche TYPE_CHECKING-Referenz `SyncProvider` → `SyncProviderProtocol`).
@@ -42,6 +44,9 @@ Alle relevanten Aenderungen am Projekt - chronologisch absteigend.
 - **Konfig-Audit dokumentiert** — `docs/KONFIG_AUDIT.md`: Vollstaendigkeits-Analyse der einfachen Konfiguration (Wizard/PowerShell/Tooltips/Erklaerung) mit Luecken-Matrix und priorisierten Massnahmen.
 
 ### Behoben
+
+- **HTTP-Sync-Schema-Haertung** — `HttpSyncProvider` akzeptiert nur HTTP(S), verbietet eingebettete Zugangsdaten/Query-Fragmente und erlaubt Klartext-HTTP ausschliesslich auf Loopback; Remote-Sync erfordert TLS.
+- **Dashboard-Artefakte unter Windows** — Begleit-HTML wird ueber eindeutige Temp-Dateien atomar ersetzt, sodass parallele Test-/Control-Panel-Laeufe keine teilgeschriebenen Dateien oder sporadischen Sharing-Fehler erzeugen.
 
 #### Phase 3 (Konfig-Audit: einfache Konfiguration)
 

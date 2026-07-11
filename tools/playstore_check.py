@@ -800,7 +800,7 @@ def run_checks(only: list[str] | None) -> Report:
 def format_text(report: Report) -> str:
     lines: list[str] = []
     summary = report.summary()
-    lines.append(f"Play-Store-Compliance-Report")
+    lines.append("Play-Store-Compliance-Report")
     lines.append("=" * 70)
     lines.append(f"PASS: {summary['pass']}  WARN: {summary['warn']}  FAIL: {summary['fail']}  TOTAL: {summary['total']}")
     lines.append("")

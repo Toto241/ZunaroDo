@@ -13,10 +13,8 @@ from kivymd.uix.label import MDLabel
 from kivymd.uix.screen import MDScreen
 from kivymd.uix.toolbar import MDTopAppBar
 
-from database import (CalendarRepository, ContractRepository, Database,
-                      ExpenseRepository, FamilyRepository, SettingsRepository,
+from database import (CalendarRepository, ContractRepository, ExpenseRepository, FamilyRepository, SettingsRepository,
                       SocialRepository)
-from mobile.ui_text import t as _t
 from services.export import export_all, export_all_json
 
 

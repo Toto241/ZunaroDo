@@ -13,14 +13,13 @@ Verwendet von:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Optional
 
 from database import SettingsRepository
 from services.licensing import (FAMILY_PERSONS_CAP, GRACE_PERIOD_DAYS,
                                   License, Platform, Tier, TRIAL_DAYS,
-                                  all_quotes, calculate_price,
-                                  format_quote_de, load_license,
+                                  all_quotes, format_quote_de, load_license,
                                   start_trial)
 
 

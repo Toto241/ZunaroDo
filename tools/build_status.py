@@ -295,15 +295,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         if s.script_path:
             print(f"  Skript:  {s.script_path}")
         if s.artifact:
-            print(f"  Letztes Artefakt:")
+            print("  Letztes Artefakt:")
             print(f"    Pfad:     {s.artifact.path}")
             print(f"    Groesse:  {s.artifact.size_bytes:,} Bytes")
             print(f"    Datum:    {s.artifact.mtime_iso}")
             if s.artifact.version_guess:
                 print(f"    Version:  {s.artifact.version_guess}")
         else:
-            print(f"  Letztes Artefakt: (keines gefunden)")
-        print(f"  Voraussetzungen:")
+            print("  Letztes Artefakt: (keines gefunden)")
+        print("  Voraussetzungen:")
         for p in s.prereqs:
             print(f"    - {p}")
         print(f"  Hinweise: {s.notes}")

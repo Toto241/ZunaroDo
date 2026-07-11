@@ -22,8 +22,7 @@ from __future__ import annotations
 
 import pytest
 
-from .fixtures import (PROFILES, STATUS_ACTIVE, STATUS_INACTIVE,
-                       STATUS_INVITED, STATUS_REMOVED, fresh_repos,
+from .fixtures import (PROFILES, STATUS_ACTIVE, STATUS_INVITED, STATUS_REMOVED, fresh_repos,
                        make_household, seed_household)
 
 

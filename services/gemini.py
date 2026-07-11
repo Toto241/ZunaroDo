@@ -19,7 +19,6 @@ Erweiterungen, die aus der Anthropic-Analyse abgeleitet wurden:
 """
 from __future__ import annotations
 
-import json
 import os
 from typing import Callable, Optional
 

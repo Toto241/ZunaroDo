@@ -40,7 +40,6 @@ import queue
 import subprocess
 import sys
 import threading
-import time
 import webbrowser
 from dataclasses import dataclass
 from pathlib import Path
@@ -55,8 +54,7 @@ from tools.release_open_items import (OpenItem, Reference, automated_checks,
 # klare Fehlermeldung statt einen ImportError-Stacktrace.
 try:
     import customtkinter as ctk
-    import tkinter as tk
-    from tkinter import filedialog, messagebox
+    from tkinter import messagebox
 except Exception as exc:                                # noqa: BLE001
     print("FEHLER: customtkinter fehlt. Installiere es mit:")
     print("        pip install customtkinter")
@@ -716,7 +714,7 @@ class ControlPanel(ctk.CTk):
             font=self._font(13), fg_color="transparent", border_width=1,
             border_color=WIN11["card_border"], text_color=WIN11["text"],
             hover_color=WIN11["subtle_hover"],
-            command=lambda l=link: self._open_link(l))
+            command=lambda current_link=link: self._open_link(current_link))
         open_btn.grid(row=0, column=1, padx=(8, 14), pady=12)
         tip = link.description
         if str(link.target) not in tip:

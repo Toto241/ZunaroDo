@@ -1,4 +1,13 @@
-# Testkonzept Android-App (Kotlin / Jetpack Compose / Firebase / Play Console)
+# Testkonzept ZunaroDo
+
+> **Einordnung:** Die nachfolgende Kotlin-/Compose-/Firebase-Architektur ist
+> ein historisches Zielkonzept fuer ein moegliches separates QA-Cockpit, nicht
+> der implementierte App-Stack und kein Release-Erfordernis. Die ausgelieferte
+> Anwendung besteht aus Python, CustomTkinter, KivyMD, SQLite/SQLCipher und
+> optionalem HTTP(S)-Sync. Sie bindet derzeit kein Firebase-SDK ein. Massgeblich
+> fuer den aktuellen Release sind die Python-Tests und Gates in
+> `.github/workflows/`, `tools/playstore_check.py` sowie die manuellen Schritte
+> in `release/OFFENE_MANUELLE_SCHRITTE.md`.
 
 Stand: 2026-05-20.
 Stack-Annahme: Kotlin 2.x, Android Gradle Plugin 8.x, Jetpack Compose

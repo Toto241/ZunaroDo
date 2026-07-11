@@ -1,5 +1,11 @@
 # Release- und Compliance-Center (Admin/Developer-Panel)
 
+> **Statushinweis:** Dieses Dokument beschreibt ein optionales, nicht
+> implementiertes QA-/Compliance-Cockpit. Es beschreibt nicht die Architektur
+> der ZunaroDo-App und fuehrt keine Firebase-Abhaengigkeit fuer den Release ein.
+> Die aktuelle Produktarchitektur ist in `ARCHITECTURE.md` dokumentiert; der
+> vorhandene lokale HTML-Prototyp unter `tools/dashboard.py` arbeitet offline.
+
 Stand: 2026-05-20. Begleitend zu [TESTING.md](TESTING.md) und
 [PLAYSTORE.md](PLAYSTORE.md). Dieses Dokument ist die normative
 Grundlage zur Umsetzung eines professionellen QA-, Release- und

@@ -13,7 +13,7 @@ core/interface.py kreuzgeprueft - siehe test_roles_permissions.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum, auto
+from enum import Enum
 
 
 class Role(str, Enum):

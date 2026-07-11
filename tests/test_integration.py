@@ -13,7 +13,6 @@ Tests dazu - sonst skipped die Suite sie automatisch.
 from __future__ import annotations
 
 import os
-import socket
 import ssl
 import tempfile
 import threading
@@ -221,9 +220,7 @@ class TestHttpsSyncServer(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         try:
-            from cryptography import x509
-            from cryptography.hazmat.primitives import hashes, serialization
-            from cryptography.hazmat.primitives.asymmetric import rsa
+            pass
         except Exception:
             raise unittest.SkipTest(
                 "cryptography fehlt - HTTPS-Test ausgelassen")

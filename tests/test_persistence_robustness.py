@@ -101,8 +101,8 @@ class TestOrphanOwnerId(_DbCase):
 
     def test_expense_with_unknown_owner_stores_null(self) -> None:
         repo = ExpenseRepository(self.db)
-        e = repo.add(Expense(description="Einkauf", amount=12.5,
-                             owner_id=7777))
+        repo.add(Expense(description="Einkauf", amount=12.5,
+                         owner_id=7777))
         stored = repo.list_all()
         self.assertEqual(len(stored), 1)
         self.assertIsNone(stored[0].owner_id)

@@ -21,10 +21,7 @@ from datetime import date
 import pytest
 
 from core.interface import ModuleRegistry
-from database import (CalendarRepository, ContractRepository, Database,
-                      ExpenseRepository, FamilyRepository, NoteRepository,
-                      ProposalRepository, ShoppingRepository,
-                      SocialRepository)
+from database import (ProposalRepository)
 from models import Contract, Expense, FamilyMember
 from modules.calendar import CalendarModule
 from modules.contracts import ContractModule

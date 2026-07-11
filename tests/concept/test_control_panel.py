@@ -7,7 +7,6 @@ Tkinter-DISPLAY-Anforderungen werden durch Headless-Init umgangen.
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -29,9 +28,9 @@ def test_actions_tests_complete():
     labels = {a.label for a in items}
     # Mindestens 3 Aktionen: Status, Volle Suite, Dashboard
     assert len(items) >= 3
-    assert any("Status" in l for l in labels)
-    assert any("Test-Suite" in l for l in labels)
-    assert any("Dashboard" in l for l in labels)
+    assert any("Status" in label for label in labels)
+    assert any("Test-Suite" in label for label in labels)
+    assert any("Dashboard" in label for label in labels)
 
 
 def test_actions_tests_call_python_modules():
@@ -120,9 +119,10 @@ def test_destructive_actions_have_confirm_prompt():
     """Init (--force) und Push muessen eine Bestaetigung verlangen."""
     from tools.control_panel import actions_playstore
     flagged = {a.label for a in actions_playstore() if a.confirm}
-    assert any("Init" in l for l in flagged), (
+    assert any("Init" in label for label in flagged), (
         "Init ueberschreibt playstore.yml - braucht confirm")
-    assert any("Push" in l and "dry" not in l.lower() for l in flagged), (
+    assert any("Push" in label and "dry" not in label.lower()
+               for label in flagged), (
         "Echter Push braucht confirm")
 
 
@@ -174,7 +174,7 @@ def test_links_point_to_known_paths():
     items = links()
     assert items, "Keine Doku-Links definiert"
     # Mindestens index.html + Projekt-Ordner muessen drin sein
-    targets = [str(l.target) for l in items]
+    targets = [str(link.target) for link in items]
     assert any("index.html" in t for t in targets)
     assert any("dashboard.html" in t for t in targets)
 
@@ -208,7 +208,6 @@ def test_link_targets_are_known_repo_paths():
 def test_command_runner_streams_and_signals_done():
     from tools.control_panel import CommandRunner
     import threading
-    import time
 
     lines: list[str] = []
     done_event = threading.Event()
@@ -233,7 +232,6 @@ def test_command_runner_streams_and_signals_done():
 
 def test_command_runner_busy_flag():
     from tools.control_panel import CommandRunner
-    import threading
     runner = CommandRunner(on_line=lambda _: None,
                             on_done=lambda _: None)
     assert runner.busy is False

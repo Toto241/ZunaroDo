@@ -640,8 +640,7 @@ class AlltagshelferGUI(ctk.CTk):
     def _show_pricing_reveal(self, *, on_done) -> None:
         """Einmaliger Erst-Start-Dialog: Free / Trial / Pro-Token."""
         from services.licensing import KEY_PRICING_ONBOARDED
-        from services.license_ui import (action_apply_token,
-                                           action_start_trial)
+        from services.license_ui import (action_start_trial)
         dlg = ctk.CTkToplevel(self)
         dlg.title(f"Willkommen bei {APP_DISPLAY_NAME}")
         dlg.geometry("560x460")
@@ -2118,7 +2117,6 @@ class AlltagshelferGUI(ctk.CTk):
     #  Statistiken (Tab "Statistiken")
     # ================================================================
     def _build_statistics(self, parent) -> None:
-        import tkinter
         parent.grid_columnconfigure(0, weight=1)
         parent.grid_rowconfigure(1, weight=1)
         t = self.i18n.t
@@ -2329,7 +2327,7 @@ class AlltagshelferGUI(ctk.CTk):
     def _do_backup(self) -> None:
         from database import Database
         from services.backup import default_backup_name, make_backup
-        from services.profile import db_path, resolve_profile
+        from services.profile import db_path
         try:
             db_file = db_path(resolve_profile(),
                                 str(self.assistant.log.db.path

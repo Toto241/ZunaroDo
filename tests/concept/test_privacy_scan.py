@@ -279,7 +279,8 @@ def test_PA04_sdk_inventory_mentioned():
 def test_PB01_account_deletion_capability_exists():
     """Pruefen, dass mindestens *eine* Loesch-/Purge-Capability existiert
     - das ist Voraussetzung fuer die Play-Pflicht 'Kontoloeschung'."""
-    import tempfile, os
+    import tempfile
+    import os
     from core.interface import ModuleRegistry
     from database import (CalendarRepository, ContractRepository, Database,
                           ExpenseRepository, FamilyRepository, NoteRepository,
@@ -293,7 +294,8 @@ def test_PB01_account_deletion_capability_exists():
     from modules.notes import NotesModule
     from modules.social import SocialModule
 
-    fd, p = tempfile.mkstemp(prefix="zd-priv-", suffix=".db"); os.close(fd)
+    fd, p = tempfile.mkstemp(prefix="zd-priv-", suffix=".db")
+    os.close(fd)
     try:
         db = Database(path=p)
         try:
