@@ -45,6 +45,7 @@ Alle relevanten Aenderungen am Projekt - chronologisch absteigend.
 
 ### Behoben
 
+- **Headless-Keyring in CI** — der CI-Workflow erzwingt das Fail-Backend fuer `keyring`, damit Pairing-Tests auf Runnern ohne interaktiven Credential Store nicht blockieren.
 - **HTTP-Sync-Schema-Haertung** — `HttpSyncProvider` akzeptiert nur HTTP(S), verbietet eingebettete Zugangsdaten/Query-Fragmente und erlaubt Klartext-HTTP ausschliesslich auf Loopback; Remote-Sync erfordert TLS.
 - **Dashboard-Artefakte unter Windows** — Begleit-HTML wird ueber eindeutige Temp-Dateien atomar ersetzt, sodass parallele Test-/Control-Panel-Laeufe keine teilgeschriebenen Dateien oder sporadischen Sharing-Fehler erzeugen.
 

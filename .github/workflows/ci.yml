@@ -1,5 +1,11 @@
 name: CI
 
+env:
+  # Headless Runner haben kein interaktives OS-Keyring. Ohne diesen Backend-
+  # Fallback kann insbesondere test_pairing.py beim D-Bus/Credential-Store-
+  # Zugriff unbegrenzt blockieren.
+  PYTHON_KEYRING_BACKEND: keyring.backends.fail.Keyring
+
 on:
   push:
     branches: [main]
