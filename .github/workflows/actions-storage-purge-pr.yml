@@ -26,7 +26,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PR_NUMBER" --repo "$GH_REPO" --body "Actions-Speicherbereinigung gestartet: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$GH_REPO" \
+            --body "Actions-Speicherbereinigung gestartet: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 
       - name: Delete disposable Actions data
         id: purge
@@ -98,7 +100,8 @@ jobs:
           CACHE_SIZE: ${{ steps.purge.outputs.cache_human }}
           RUN_COUNT: ${{ steps.purge.outputs.run_count }}
         run: |
-          gh issue close 77 --repo "$GH_REPO" --comment "Bereinigung erfolgreich: ${ARTIFACT_COUNT} alte Artefakte (${ARTIFACT_SIZE}), ${CACHE_COUNT} Caches (${CACHE_SIZE}) und ${RUN_COUNT} alte Workflow-Läufe gelöscht."
+          gh issue close 77 --repo "$GH_REPO" \
+            --comment "Bereinigung erfolgreich: ${ARTIFACT_COUNT} alte Artefakte (${ARTIFACT_SIZE}), ${CACHE_COUNT} Caches (${CACHE_SIZE}) und ${RUN_COUNT} alte Workflow-Läufe gelöscht."
 
       - name: Close maintenance PR and remove temporary branches
         if: always()
