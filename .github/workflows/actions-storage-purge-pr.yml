@@ -1,0 +1,105 @@
+name: One-time Actions storage purge via maintenance PR
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  actions: write
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: one-time-actions-storage-purge-pr
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'maintenance/actions-storage-purge-pr'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Delete disposable Actions data
+        id: purge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          now="$(date -u +%s)"
+          artifact_count=0
+          artifact_bytes=0
+          cache_count=0
+          cache_bytes=0
+          run_count=0
+
+          gh api --paginate "/repos/${GH_REPO}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | [.id, .created_at, .expired, (.size_in_bytes // 0), .name] | @tsv' > /tmp/artifacts.tsv
+          while IFS=$'\t' read -r id created_at expired size name; do
+            [[ -z "${id:-}" ]] && continue
+            retention_days=3
+            [[ "$name" == 'alltagshelfer-release-aab' ]] && retention_days=7
+            cutoff="$((now - retention_days * 86400))"
+            created_epoch="$(date -u -d "$created_at" +%s)"
+            if [[ "$expired" == 'true' || "$created_epoch" -lt "$cutoff" ]]; then
+              gh api --method DELETE "/repos/${GH_REPO}/actions/artifacts/${id}" >/dev/null
+              artifact_count=$((artifact_count + 1))
+              artifact_bytes=$((artifact_bytes + size))
+            fi
+          done < /tmp/artifacts.tsv
+
+          gh api --paginate "/repos/${GH_REPO}/actions/caches?per_page=100" \
+            --jq '.actions_caches[] | [.id, (.size_in_bytes // 0)] | @tsv' > /tmp/caches.tsv
+          while IFS=$'\t' read -r id size; do
+            [[ -z "${id:-}" ]] && continue
+            gh api --method DELETE "/repos/${GH_REPO}/actions/caches/${id}" >/dev/null
+            cache_count=$((cache_count + 1))
+            cache_bytes=$((cache_bytes + size))
+          done < /tmp/caches.tsv
+
+          run_cutoff="$((now - 14 * 86400))"
+          gh api --paginate "/repos/${GH_REPO}/actions/runs?per_page=100&status=completed" \
+            --jq '.workflow_runs[] | [.id, .created_at] | @tsv' > /tmp/runs.tsv
+          while IFS=$'\t' read -r id created_at; do
+            [[ -z "${id:-}" ]] && continue
+            created_epoch="$(date -u -d "$created_at" +%s)"
+            if [[ "$created_epoch" -lt "$run_cutoff" ]]; then
+              gh api --method DELETE "/repos/${GH_REPO}/actions/runs/${id}" >/dev/null
+              run_count=$((run_count + 1))
+            fi
+          done < /tmp/runs.tsv
+
+          artifact_human="$(numfmt --to=iec-i --suffix=B "$artifact_bytes" 2>/dev/null || echo "${artifact_bytes} B")"
+          cache_human="$(numfmt --to=iec-i --suffix=B "$cache_bytes" 2>/dev/null || echo "${cache_bytes} B")"
+          echo "artifact_count=$artifact_count" >> "$GITHUB_OUTPUT"
+          echo "artifact_human=$artifact_human" >> "$GITHUB_OUTPUT"
+          echo "cache_count=$cache_count" >> "$GITHUB_OUTPUT"
+          echo "cache_human=$cache_human" >> "$GITHUB_OUTPUT"
+          echo "run_count=$run_count" >> "$GITHUB_OUTPUT"
+
+      - name: Report result
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ARTIFACT_COUNT: ${{ steps.purge.outputs.artifact_count }}
+          ARTIFACT_SIZE: ${{ steps.purge.outputs.artifact_human }}
+          CACHE_COUNT: ${{ steps.purge.outputs.cache_count }}
+          CACHE_SIZE: ${{ steps.purge.outputs.cache_human }}
+          RUN_COUNT: ${{ steps.purge.outputs.run_count }}
+        run: |
+          gh issue close 77 --repo "$GH_REPO" --comment "Bereinigung erfolgreich: ${ARTIFACT_COUNT} alte Artefakte (${ARTIFACT_SIZE}), ${CACHE_COUNT} Caches (${CACHE_SIZE}) und ${RUN_COUNT} alte Workflow-Läufe gelöscht."
+
+      - name: Close maintenance PR and remove temporary branches
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr close "$PR_NUMBER" --repo "$GH_REPO" --comment "Einmalige Actions-Speicherbereinigung abgeschlossen."
+          gh api --method DELETE "/repos/${GH_REPO}/git/refs/heads/maintenance/actions-storage-purge-pr" >/dev/null 2>&1 || true
+          gh api --method DELETE "/repos/${GH_REPO}/git/refs/heads/maintenance/actions-storage-purge-20260801" >/dev/null 2>&1 || true
