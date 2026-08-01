@@ -1,0 +1,119 @@
+name: Actions storage cleanup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 4 * * *'
+  issues:
+    types: [opened, edited]
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+
+concurrency:
+  group: actions-storage-cleanup
+  cancel-in-progress: true
+
+jobs:
+  cleanup:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'maintenance: actions storage cleanup')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Mark maintenance trigger as started
+        if: github.event_name == 'issues'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE_NUMBER" --repo "$GH_REPO" --body "Actions-Speicherbereinigung gestartet: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+      - name: Remove stale Actions storage
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CACHE_RETENTION_DAYS: '7'
+          RUN_RETENTION_DAYS: '14'
+          PURGE_ALL_CACHES: ${{ github.event_name == 'issues' }}
+        run: |
+          set -euo pipefail
+          default_branch="$(gh api "/repos/${GH_REPO}" --jq '.default_branch')"
+          default_ref="refs/heads/${default_branch}"
+          now="$(date -u +%s)"
+          cache_cutoff="$((now - CACHE_RETENTION_DAYS * 86400))"
+          run_cutoff="$((now - RUN_RETENTION_DAYS * 86400))"
+
+          deleted_artifacts=0
+          deleted_artifact_bytes=0
+          while IFS=$'\t' read -r id created_at expired size name; do
+            [[ -z "${id:-}" ]] && continue
+            retention_days=3
+            [[ "$name" == 'alltagshelfer-release-aab' ]] && retention_days=7
+            artifact_cutoff="$((now - retention_days * 86400))"
+            created_epoch="$(date -u -d "$created_at" +%s)"
+            if [[ "$expired" == 'true' || "$created_epoch" -lt "$artifact_cutoff" ]]; then
+              if gh api --method DELETE "/repos/${GH_REPO}/actions/artifacts/${id}" >/dev/null 2>&1; then
+                echo "Deleted artifact: ${name} (${size} bytes; policy ${retention_days}d)"
+                deleted_artifacts=$((deleted_artifacts + 1))
+                deleted_artifact_bytes=$((deleted_artifact_bytes + size))
+              fi
+            fi
+          done < <(gh api --paginate "/repos/${GH_REPO}/actions/artifacts?per_page=100" --jq '.artifacts[] | [.id, .created_at, .expired, (.size_in_bytes // 0), .name] | @tsv')
+
+          deleted_caches=0
+          deleted_cache_bytes=0
+          while IFS=$'\t' read -r id ref last_accessed_at size key; do
+            [[ -z "${id:-}" ]] && continue
+            last_accessed_epoch="$(date -u -d "$last_accessed_at" +%s)"
+            if [[ "$PURGE_ALL_CACHES" == 'true' || "$ref" != "$default_ref" || "$last_accessed_epoch" -lt "$cache_cutoff" ]]; then
+              if gh api --method DELETE "/repos/${GH_REPO}/actions/caches/${id}" >/dev/null 2>&1; then
+                echo "Deleted cache: ${key} on ${ref} (${size} bytes)"
+                deleted_caches=$((deleted_caches + 1))
+                deleted_cache_bytes=$((deleted_cache_bytes + size))
+              fi
+            fi
+          done < <(gh api --paginate "/repos/${GH_REPO}/actions/caches?per_page=100" --jq '.actions_caches[] | [.id, .ref, (.last_accessed_at // .created_at), (.size_in_bytes // 0), .key] | @tsv')
+
+          deleted_runs=0
+          while IFS=$'\t' read -r id created_at workflow_name conclusion; do
+            [[ -z "${id:-}" ]] && continue
+            created_epoch="$(date -u -d "$created_at" +%s)"
+            if [[ "$created_epoch" -lt "$run_cutoff" ]]; then
+              if gh api --method DELETE "/repos/${GH_REPO}/actions/runs/${id}" >/dev/null 2>&1; then
+                deleted_runs=$((deleted_runs + 1))
+              fi
+            fi
+          done < <(gh api --paginate "/repos/${GH_REPO}/actions/runs?per_page=100&status=completed" --jq '.workflow_runs[] | [.id, .created_at, .name, (.conclusion // "unknown")] | @tsv')
+
+          artifact_human="$(numfmt --to=iec-i --suffix=B "$deleted_artifact_bytes" 2>/dev/null || echo "${deleted_artifact_bytes} B")"
+          cache_human="$(numfmt --to=iec-i --suffix=B "$deleted_cache_bytes" 2>/dev/null || echo "${deleted_cache_bytes} B")"
+          {
+            echo '### Actions storage cleanup'
+            echo "- Deleted artifacts: ${deleted_artifacts} (${artifact_human})"
+            echo "- Deleted caches: ${deleted_caches} (${cache_human})"
+            echo "- Deleted completed runs older than ${RUN_RETENTION_DAYS} days: ${deleted_runs}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Close successful maintenance trigger
+        if: success() && github.event_name == 'issues'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue close "$ISSUE_NUMBER" --repo "$GH_REPO" \
+            --comment "Actions-Speicherbereinigung erfolgreich abgeschlossen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+      - name: Report failed maintenance trigger
+        if: failure() && github.event_name == 'issues'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE_NUMBER" --repo "$GH_REPO" --body "Actions-Speicherbereinigung fehlgeschlagen; Lauf prüfen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
