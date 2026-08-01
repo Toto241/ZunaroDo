@@ -1,0 +1,60 @@
+name: Temporary Actions cache purge retry
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+
+permissions:
+  actions: write
+  contents: write
+  issues: write
+
+concurrency:
+  group: temporary-actions-cache-purge-retry
+  cancel-in-progress: true
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Delete every Actions cache
+        id: purge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          count=0
+          bytes=0
+          gh api --paginate "/repos/${GH_REPO}/actions/caches?per_page=100" \
+            --jq '.actions_caches[] | [.id, (.size_in_bytes // 0)] | @tsv' > /tmp/caches.tsv
+          while IFS=$'\t' read -r id size; do
+            [[ -z "${id:-}" ]] && continue
+            gh api --method DELETE "/repos/${GH_REPO}/actions/caches/${id}" >/dev/null
+            count=$((count + 1))
+            bytes=$((bytes + size))
+          done < /tmp/caches.tsv
+          human="$(numfmt --to=iec-i --suffix=B "$bytes" 2>/dev/null || echo "${bytes} B")"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "human=$human" >> "$GITHUB_OUTPUT"
+
+      - name: Report success and remove stale branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CACHE_COUNT: ${{ steps.purge.outputs.count }}
+          CACHE_SIZE: ${{ steps.purge.outputs.human }}
+        run: |
+          gh issue close 77 --repo "$GH_REPO" --comment "Cache-Purge erfolgreich: ${CACHE_COUNT} Actions-Caches (${CACHE_SIZE}) gelöscht."
+          gh api --method DELETE "/repos/${GH_REPO}/git/refs/heads/maintenance/actions-storage-purge-20260801" >/dev/null 2>&1 || true
+
+      - name: Report failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh issue comment 77 --repo "$GH_REPO" --body "Cache-Purge fehlgeschlagen; Lauf prüfen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
