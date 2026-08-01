@@ -1,40 +1,35 @@
-name: One-time Actions storage purge
+name: Actions storage cleanup
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '52 7 1 8 *'
+    - cron: '47 4 * * 0'
 
 permissions:
   actions: write
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
-  group: one-time-actions-storage-purge
-  cancel-in-progress: false
+  group: actions-storage-cleanup
+  cancel-in-progress: true
 
 jobs:
-  purge:
+  cleanup:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - name: Report start
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh issue comment 77 --repo "$GH_REPO" --body "Sofortbereinigung gestartet: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-
-      - name: Delete disposable Actions data
-        id: purge
+      - name: Remove stale Actions data
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          default_branch="$(gh api "/repos/${GH_REPO}" --jq '.default_branch')"
+          default_ref="refs/heads/${default_branch}"
           now="$(date -u +%s)"
+          cache_cutoff="$((now - 7 * 86400))"
+          run_cutoff="$((now - 14 * 86400))"
           artifact_count=0
           artifact_bytes=0
           cache_count=0
@@ -57,15 +52,17 @@ jobs:
           done < /tmp/artifacts.tsv
 
           gh api --paginate "/repos/${GH_REPO}/actions/caches?per_page=100" \
-            --jq '.actions_caches[] | [.id, (.size_in_bytes // 0)] | @tsv' > /tmp/caches.tsv
-          while IFS=$'\t' read -r id size; do
+            --jq '.actions_caches[] | [.id, .ref, (.last_accessed_at // .created_at), (.size_in_bytes // 0)] | @tsv' > /tmp/caches.tsv
+          while IFS=$'\t' read -r id ref last_accessed_at size; do
             [[ -z "${id:-}" ]] && continue
-            gh api --method DELETE "/repos/${GH_REPO}/actions/caches/${id}" >/dev/null
-            cache_count=$((cache_count + 1))
-            cache_bytes=$((cache_bytes + size))
+            last_accessed_epoch="$(date -u -d "$last_accessed_at" +%s)"
+            if [[ "$ref" != "$default_ref" || "$last_accessed_epoch" -lt "$cache_cutoff" ]]; then
+              gh api --method DELETE "/repos/${GH_REPO}/actions/caches/${id}" >/dev/null
+              cache_count=$((cache_count + 1))
+              cache_bytes=$((cache_bytes + size))
+            fi
           done < /tmp/caches.tsv
 
-          run_cutoff="$((now - 14 * 86400))"
           gh api --paginate "/repos/${GH_REPO}/actions/runs?per_page=100&status=completed" \
             --jq '.workflow_runs[] | [.id, .created_at] | @tsv' > /tmp/runs.tsv
           while IFS=$'\t' read -r id created_at; do
@@ -79,31 +76,9 @@ jobs:
 
           artifact_human="$(numfmt --to=iec-i --suffix=B "$artifact_bytes" 2>/dev/null || echo "${artifact_bytes} B")"
           cache_human="$(numfmt --to=iec-i --suffix=B "$cache_bytes" 2>/dev/null || echo "${cache_bytes} B")"
-          echo "artifact_count=$artifact_count" >> "$GITHUB_OUTPUT"
-          echo "artifact_human=$artifact_human" >> "$GITHUB_OUTPUT"
-          echo "cache_count=$cache_count" >> "$GITHUB_OUTPUT"
-          echo "cache_human=$cache_human" >> "$GITHUB_OUTPUT"
-          echo "run_count=$run_count" >> "$GITHUB_OUTPUT"
-
-      - name: Report success and remove stale maintenance branch
-        if: success()
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          ARTIFACT_COUNT: ${{ steps.purge.outputs.artifact_count }}
-          ARTIFACT_SIZE: ${{ steps.purge.outputs.artifact_human }}
-          CACHE_COUNT: ${{ steps.purge.outputs.cache_count }}
-          CACHE_SIZE: ${{ steps.purge.outputs.cache_human }}
-          RUN_COUNT: ${{ steps.purge.outputs.run_count }}
-        run: |
-          gh issue close 77 --repo "$GH_REPO" --comment "Bereinigung erfolgreich: ${ARTIFACT_COUNT} alte Artefakte (${ARTIFACT_SIZE}), ${CACHE_COUNT} Caches (${CACHE_SIZE}) und ${RUN_COUNT} alte Workflow-Läufe gelöscht."
-          gh api --method DELETE "/repos/${GH_REPO}/git/refs/heads/maintenance/actions-storage-purge-20260801" >/dev/null 2>&1 || true
-
-      - name: Report failure
-        if: failure()
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh issue comment 77 --repo "$GH_REPO" --body "Bereinigung fehlgeschlagen; Lauf prüfen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          {
+            echo '### Actions storage cleanup'
+            echo "- Deleted artifacts: ${artifact_count} (${artifact_human})"
+            echo "- Deleted caches: ${cache_count} (${cache_human})"
+            echo "- Deleted completed runs older than 14 days: ${run_count}"
+          } >> "$GITHUB_STEP_SUMMARY"
