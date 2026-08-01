@@ -7,7 +7,7 @@ on:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
   issues: write
 
 concurrency:
@@ -85,7 +85,7 @@ jobs:
           echo "cache_human=$cache_human" >> "$GITHUB_OUTPUT"
           echo "run_count=$run_count" >> "$GITHUB_OUTPUT"
 
-      - name: Report success
+      - name: Report success and remove stale maintenance branch
         if: success()
         shell: bash
         env:
@@ -98,6 +98,7 @@ jobs:
           RUN_COUNT: ${{ steps.purge.outputs.run_count }}
         run: |
           gh issue close 77 --repo "$GH_REPO" --comment "Bereinigung erfolgreich: ${ARTIFACT_COUNT} alte Artefakte (${ARTIFACT_SIZE}), ${CACHE_COUNT} Caches (${CACHE_SIZE}) und ${RUN_COUNT} alte Workflow-Läufe gelöscht."
+          gh api --method DELETE "/repos/${GH_REPO}/git/refs/heads/maintenance/actions-storage-purge-20260801" >/dev/null 2>&1 || true
 
       - name: Report failure
         if: failure()
