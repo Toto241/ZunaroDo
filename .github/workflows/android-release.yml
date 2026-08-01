@@ -9,16 +9,14 @@ name: Android Release (AAB)
 #
 # Benoetigte GitHub-Secrets (Settings -> Secrets and variables -> Actions):
 #   ANDROID_KEYSTORE_BASE64       base64 des Upload-Keystores (.keystore/.jks)
-#                                 z.B.: base64 -w0 upload.keystore
 #   ANDROID_KEYSTORE_PASSWORD     Keystore-Passwort
 #   ANDROID_KEY_ALIAS             Alias des Upload-Keys
 #   ANDROID_KEY_ALIAS_PASSWORD    Passwort des Alias
 #
 # Hinweis: buildozer laeuft nativ auf dem Runner (offizieller Kivy-Weg).
-# Die frueher genutzte Community-Action 'ArtemSBulgakov/buildozer-action'
-# ist defekt (Docker-Basis ghcr.io/kivy/buildozer:latest + openjdk-r-PPA
-# ohne Release fuer dessen Ubuntu -> apt 404) und entfaellt damit auch
-# als Drittanbieter-Abhaengigkeit.
+# Der mehrere Gigabyte grosse ~/.buildozer-Cache wird bewusst nicht in
+# GitHub Actions gespeichert. Release-Builds sind selten und der freie
+# Kontospeicher ist wichtiger als die eingesparte Downloadzeit.
 
 on:
   workflow_dispatch:
@@ -31,15 +29,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-release-${{ github.event.inputs.ref || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-aab:
     name: AAB bauen & signieren
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.ref || github.ref }}
+          persist-credentials: false
 
       - name: Secrets-Vorpruefung
         env:
@@ -79,9 +83,6 @@ jobs:
         run: python -m tools.playstore_check --strict
 
       - name: Asset-Gate (keine Platzhalter-Grafiken/-Screenshots)
-        # Blockiert den Release-Build, solange Store-Assets einfarbige
-        # Platzhalter sind (z.B. noch keine echten In-App-Screenshots).
-        # Bewusst NUR hier, nicht in der routinemaeßigen main-CI.
         run: python -m tools.gen_assets --check
 
       - uses: actions/setup-java@v4
@@ -100,14 +101,6 @@ jobs:
       - name: Buildozer installieren
         run: python -m pip install "buildozer==1.5.0" "cython==3.0.11"
 
-      - name: SDK/NDK-Cache
-        # ~/.buildozer haelt Android-SDK/NDK (~2-3 GB Download beim 1. Lauf).
-        uses: actions/cache@v4
-        with:
-          path: ~/.buildozer
-          key: buildozer-global-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: buildozer-global-${{ runner.os }}-
-
       - name: AAB bauen (buildozer android release)
         run: buildozer android release
         env:
@@ -120,7 +113,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: alltagshelfer-release-aab
-          # buildozer.spec setzt bin_dir = dist
           path: dist/*.aab
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
+          compression-level: 0
