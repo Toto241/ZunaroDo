@@ -2,7 +2,7 @@ name: One-time Actions storage purge via maintenance PR
 
 on:
   pull_request_target:
-    types: [opened]
+    types: [opened, reopened, synchronize]
 
 permissions:
   actions: write
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: one-time-actions-storage-purge-pr
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   purge:
@@ -20,6 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Report start
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --repo "$GH_REPO" --body "Actions-Speicherbereinigung gestartet: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
       - name: Delete disposable Actions data
         id: purge
         shell: bash
