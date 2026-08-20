@@ -1162,13 +1162,13 @@ class TestBackupAndRestore(unittest.TestCase):
 
     def test_list_backups_sorted_newest_first(self) -> None:
         from services.backup import list_backups, make_backup
-        first = make_backup(self.db, self.tmp / "a.db")
+        backup_dir = self.tmp / "backups"
+        first = make_backup(self.db, backup_dir / "a.db")
         time.sleep(0.05)
-        second = make_backup(self.db, self.tmp / "b.db")
-        found = list_backups(self.tmp)
-        # Sortierung: neueste zuerst
-        self.assertEqual(found[0], second)
-        self.assertEqual(found[1], first)
+        second = make_backup(self.db, backup_dir / "b.db")
+        found = list_backups(backup_dir)
+        # Sortierung: neueste zuerst; die Live-DB liegt bewusst außerhalb.
+        self.assertEqual(found, [second, first])
 
     @staticmethod
     def _extra_contract():

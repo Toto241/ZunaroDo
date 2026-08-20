@@ -109,6 +109,8 @@ FILE_REQUIREMENTS = {
     "test_payment_provider":  ["R9"],
     "test_play_billing_android": ["R9"],
     "test_sync_reliability":  ["R5"],
+    "test_sync_http_hardening": ["R5", "R7", "R8"],
+    "test_pdf_hardening":     ["R6", "R8"],
     "test_sync_runtime":      ["R5"],
     # --- tests/concept/ (Konzept-, Negativ-, Compliance-Ebene) ---
     "test_members_scenarios":     ["R1", "R5"],

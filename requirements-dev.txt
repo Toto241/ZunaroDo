@@ -4,16 +4,16 @@
 
 # Test-Runner: die Konzept-/Property-Tests unter tests/concept/ sind im
 # pytest-Stil geschrieben und importieren pytest beim Modul-Load.
-pytest>=7.0
+pytest>=7.0,<9.0
 
 # YAML-Parser fuer das Play-Store-Tooling (playstore_sync, data_safety,
 # store_listing, privacy_policy). Bewusst NICHT in requirements.txt, damit
 # der Android-/SDK-Inventar-Check keine ungenutzte Runtime-Lib meldet.
-PyYAML>=6.0
+PyYAML>=6.0,<7.0
 
-# Typecheck-Gate der CI (Workflow "CI" -> Step "Typecheck (mypy)").
+# Typecheck-Gate der CI (Workflow "Quality Gates" -> Step "Typecheck (mypy)").
 # Scope: core/, modules/, services/ - Konfig in pyproject.toml [tool.mypy].
-mypy>=1.5
+mypy>=1.5,<3.0
 
 # Reproduzierbare statische Qualitaets- und Security-Gates der CI.
 ruff>=0.15,<1.0

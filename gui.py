@@ -1114,10 +1114,18 @@ class AlltagshelferGUI(ctk.CTk):
             "sender_city": "(Ort)",
             "channel": "both",
         })
+        if result.get("error"):
+            self._show_dialog("Kuendigungsschreiben", result["error"])
+            return
         pdf = result.get("pdf_path")
-        msg = (f"Kuendigung fuer '{contract_name}' erstellt.\n"
-               f"PDF: {pdf}\nMail-Entwurf: {result.get('email_draft_path')}\n\n"
+        msg = (f"{result.get('status', 'Kuendigungsschreiben erstellt.')}\n\n"
+               f"PDF: {pdf or 'nicht erstellt'}\n"
+               f"Mail-Entwurf: {result.get('email_draft_path') or 'nicht erstellt'}\n\n"
                f"Frist zum: {result.get('cancellation_date')}")
+        problems = [result.get("pdf_error"), result.get("email_error")]
+        if any(problems):
+            msg += "\n\nHinweis: " + " | ".join(
+                problem for problem in problems if problem)
         self._show_dialog("Kuendigungsschreiben", msg, pdf_path=pdf)
 
     # ================================================================

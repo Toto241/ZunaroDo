@@ -172,8 +172,11 @@ class StatisticsModule(ModuleInterface):
         contracts = self._cap_contracts_overview()
         per_cat = self._cap_expenses_per_category(target_year)
         target = Path(path)
-        result = make_yearly_report(target, target_year, yearly,
-                                      contracts, per_cat)
+        try:
+            result = make_yearly_report(target, target_year, yearly,
+                                        contracts, per_cat)
+        except Exception as exc:
+            return {"error": f"Jahresbericht konnte nicht erzeugt werden: {exc}"}
         return {"status": "PDF erstellt", "path": str(result),
                 "year": target_year}
 

@@ -149,11 +149,36 @@ class SyncEvent:
 
     @classmethod
     def from_dict(cls, data: dict) -> "SyncEvent":
+        """Deserialisiert ausschließlich valide, ausführbare Sync-Events.
+
+        Sync-Daten kommen bei HTTP vom Netzwerk und bei FileSync aus einem
+        geteilten Verzeichnis. Eine frühe Typprüfung verhindert, dass ein
+        defekter Eintrag später beim Dispatcher zu einer unklaren Ausnahme
+        oder zu einem Aufruf mit Nicht-Dictionary-Argumenten führt.
+        """
+        if not isinstance(data, dict):
+            raise TypeError("Sync-Event muss ein JSON-Objekt sein")
+        required = ("event_id", "device_id", "timestamp", "capability")
+        for field in required:
+            value = data.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Sync-Eventfeld '{field}' fehlt oder ist ungueltig")
+        args = data.get("args", {})
+        if not isinstance(args, dict):
+            raise ValueError("Sync-Eventfeld 'args' muss ein Objekt sein")
+        raw_lamport = data.get("lamport", 0)
+        if isinstance(raw_lamport, bool):
+            raise ValueError("Sync-Eventfeld 'lamport' muss eine ganze Zahl sein")
+        try:
+            lamport = int(raw_lamport or 0)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Sync-Eventfeld 'lamport' muss eine ganze Zahl sein") from exc
+        if lamport < 0:
+            raise ValueError("Sync-Eventfeld 'lamport' darf nicht negativ sein")
         return cls(
             event_id=data["event_id"], device_id=data["device_id"],
             timestamp=data["timestamp"], capability=data["capability"],
-            args=data.get("args", {}),
-            lamport=int(data.get("lamport", 0) or 0),
+            args=args, lamport=lamport,
         )
 
     def order_key(self) -> tuple:
@@ -417,6 +442,16 @@ class SyncedRegistry:
             if is_synced:
                 self._local.in_synced = in_synced_outer
 
+    def flush_pending(self) -> int:
+        """Liefert providerseitig gepufferte lokale Ereignisse nach.
+
+        FileSync benötigt keine zusätzliche Outbox; HTTP-Provider bieten
+        ``flush_pending`` an. Der Wrapper bleibt damit mit bestehenden
+        Providern kompatibel.
+        """
+        flush = getattr(self.provider, "flush_pending", None)
+        return flush() if callable(flush) else 0
+
     def apply_remote(self) -> int:
         """
         Wendet alle ungesehenen Events anderer Geraete an. Liefert Anzahl.
@@ -477,7 +512,14 @@ class HttpSyncProvider:
     """
     Sync ueber einen HTTP-Endpunkt (siehe services/sync_server.py).
     Implementiert die gleiche kleine Schnittstelle wie FileSyncProvider.
+
+    Lokale Änderungen landen vor dem Netzwerkzugriff atomar in einer Outbox.
+    Fällt der Server oder die Verbindung aus, liefert ``flush_pending()``
+    sie bei einem späteren Worker-Lauf nach. Damit geht eine bereits lokal
+    ausgeführte Änderung nicht durch einen temporären Netzausfall verloren.
     """
+
+    OUTBOX_FILE_NAME = "sync_outbox.json"
 
     def __init__(self, base_url: str, device_id: str,
                  token: Optional[str] = None,
@@ -486,8 +528,10 @@ class HttpSyncProvider:
         self.device_id = device_id
         self.token = token
         self.seen_path = local_state_path or Path("sync_seen.json")
-        self._lock = threading.Lock()
+        self.outbox_path = self.seen_path.with_name(self.OUTBOX_FILE_NAME)
+        self._lock = threading.RLock()
         self._seen: set[str] = self._load_seen()
+        self._outbox: list[SyncEvent] = self._load_outbox()
         # Bewusst keine Sequence-Indizierung mehr: der Server kompaktiert
         # seinen Log und verschiebt damit Array-Indizes. Indexbasiertes
         # 'since=' ist nach einer Kompaktierung falsch und liefert ein
@@ -515,24 +559,50 @@ class HttpSyncProvider:
         return h
 
     def append(self, event: SyncEvent) -> None:
-        import urllib.error
+        """Stellt ein lokales Event für die Zustellung bereit und sendet es an.
+
+        Das Event wird vor dem ersten Netzversuch persistent gespeichert. Ein
+        Fehler bleibt für die aufrufende UI sichtbar, die Outbox bleibt aber
+        intakt und wird vom periodischen Worker erneut versucht.
+        """
+        with self._lock:
+            if not any(item.event_id == event.event_id for item in self._outbox):
+                self._outbox.append(event)
+                self._save_outbox_unlocked()
+        self.flush_pending()
+
+    def _post_event(self, event: SyncEvent) -> None:
         import urllib.request
         body = json.dumps(event.to_dict(), ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(
             self.base_url + "/events",
             data=body, headers=self._headers(), method="POST")
-        try:
-            # The constructor restricts the URL to HTTP(S).
-            urllib.request.urlopen(req, timeout=10).read()  # nosec B310
+        # Der Konstruktor begrenzt die URL auf HTTP(S). HTTP ist nur lokal
+        # zulässig; Remote-Verbindungen verlangen HTTPS.
+        with urllib.request.urlopen(req, timeout=10) as response:  # nosec B310
+            response.read()
+
+    def flush_pending(self) -> int:
+        """Liefert alle wartenden Events in ihrer ursprünglichen Reihenfolge nach.
+
+        Bei einem Transportfehler bleibt das aktuelle und jedes folgende
+        Event in der atomar gespeicherten Outbox. Der nächste Aufruf setzt
+        genau dort wieder an. Der Server dedupliziert event_id, daher ist ein
+        Wiederholungsversuch nach einer verlorenen HTTP-Antwort sicher.
+        """
+        with self._lock:
+            pending = list(self._outbox)
+        delivered = 0
+        for event in pending:
+            self._post_event(event)
             with self._lock:
+                self._outbox = [item for item in self._outbox
+                                if item.event_id != event.event_id]
+                self._save_outbox_unlocked()
                 self._seen.add(event.event_id)
                 self._save_seen_unlocked()
-        except urllib.error.URLError:
-            # offline: das Event geht NICHT verloren, denn der Aufrufer
-            # hat die Aktion lokal bereits ausgefuehrt. Allerdings kommt
-            # es ohne weiteren Mechanismus auch nicht beim Server an.
-            # Aufrufer-Schicht (SyncedRegistry) ignoriert Fehler bewusst.
-            raise
+            delivered += 1
+        return delivered
 
     def _fetch(self) -> list[SyncEvent]:
         import urllib.request
@@ -542,7 +612,18 @@ class HttpSyncProvider:
         # The constructor restricts the URL to HTTP(S).
         with urllib.request.urlopen(req, timeout=10) as response:  # nosec B310
             data = json.loads(response.read().decode("utf-8"))
-        return [SyncEvent.from_dict(e) for e in data.get("events", [])]
+        if not isinstance(data, dict):
+            raise ValueError("Sync-Serverantwort muss ein JSON-Objekt sein")
+        raw_events = data.get("events", [])
+        if not isinstance(raw_events, list):
+            raise ValueError("Sync-Serverantwort enthaelt keine Eventliste")
+        events: list[SyncEvent] = []
+        for raw_event in raw_events:
+            try:
+                events.append(SyncEvent.from_dict(raw_event))
+            except (KeyError, TypeError, ValueError):
+                log.warning("Ungueltiges Sync-Event vom Server verworfen")
+        return events
 
     def read_all(self) -> list[SyncEvent]:
         """
@@ -582,7 +663,10 @@ class HttpSyncProvider:
         if not self.seen_path.exists():
             return set()
         try:
-            return set(json.loads(self.seen_path.read_text(encoding="utf-8")))
+            raw_seen = json.loads(self.seen_path.read_text(encoding="utf-8"))
+            if not isinstance(raw_seen, list):
+                return set()
+            return {item for item in raw_seen if isinstance(item, str)}
         except Exception:
             return set()
 
@@ -591,6 +675,35 @@ class HttpSyncProvider:
         tmp = self.seen_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(sorted(self._seen)), encoding="utf-8")
         tmp.replace(self.seen_path)
+
+    def _load_outbox(self) -> list[SyncEvent]:
+        if not self.outbox_path.exists():
+            return []
+        try:
+            raw_events = json.loads(self.outbox_path.read_text(encoding="utf-8"))
+            if not isinstance(raw_events, list):
+                return []
+            events: list[SyncEvent] = []
+            known_ids: set[str] = set()
+            for raw_event in raw_events:
+                try:
+                    event = SyncEvent.from_dict(raw_event)
+                except (KeyError, TypeError, ValueError):
+                    log.warning("Ungueltiges Event in lokaler Sync-Outbox verworfen")
+                    continue
+                if event.event_id not in known_ids:
+                    events.append(event)
+                    known_ids.add(event.event_id)
+            return events
+        except Exception:
+            return []
+
+    def _save_outbox_unlocked(self) -> None:
+        self.outbox_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.outbox_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps([event.to_dict() for event in self._outbox],
+                                  ensure_ascii=False), encoding="utf-8")
+        tmp.replace(self.outbox_path)
 
 
 class PeriodicSyncWorker:
@@ -620,12 +733,17 @@ class PeriodicSyncWorker:
             self._thread.join(timeout=1.0)
             self._thread = None
 
+    def _sync_once(self) -> None:
+        """Liefert lokale Outbox-Ereignisse nach und spielt Remote-Events ein."""
+        try:
+            self.synced.flush_pending()
+            self.synced.apply_remote()
+        except Exception:                                  # pragma: no cover
+            log.exception("Periodischer Sync-Lauf fehlgeschlagen")
+
     def _loop(self) -> None:
-        while not self._stop.is_set():
-            self._stop.wait(self.interval)
-            if self._stop.is_set():
-                return
-            try:
-                self.synced.apply_remote()
-            except Exception:                              # pragma: no cover
-                pass
+        # Beim Start sofort nachliefern; auf eine fünfminütige Wartezeit darf
+        # eine bereits offline vorgenommene Änderung nicht angewiesen sein.
+        self._sync_once()
+        while not self._stop.wait(self.interval):
+            self._sync_once()

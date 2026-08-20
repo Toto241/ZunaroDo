@@ -1,25 +1,20 @@
-# Pflicht-Abhaengigkeiten
-customtkinter>=5.2.0
-fpdf2>=2.7.0
-
+# Pflicht-Abhaengigkeiten. Versionsbereiche entsprechen pyproject.toml,
+# damit lokale Installation, CI und Paketinstallation dieselben Major-Releases nutzen.
+customtkinter>=5.2.0,<6.0
+fpdf2>=2.7.0,<3.0
 # Proaktive Benachrichtigungen
-APScheduler>=3.10.0
-
+APScheduler>=3.10.0,<4.0
 # Sichere Geraetekopplung (services/pairing/) - Ed25519 + Secure-Store + SPAKE2
 # cryptography wird auch fuer das Lizenz-Token verwendet (services/license_token.py)
-cryptography>=42.0.0
-keyring>=24.0.0
-spake2>=0.8
-
+cryptography>=50.0.0,<51.0
+keyring>=24.0.0,<26.0
+spake2>=0.8,<1.0
 # Optional: Desktop-Notifikationen (faellt sanft auf print zurueck)
-plyer>=2.1.0
-
+plyer>=2.1.0,<3.0
 # Optional: Google Gemini als KI-Backend
-# google-generativeai>=0.7.0
-
+# google-generativeai>=0.7.0,<1.0
 # Optional: OCR fuer Kassenbons
-# pytesseract>=0.3.10
-# Pillow>=10.0.0
-
+# pytesseract>=0.3.10,<1.0
+# Pillow>=10.0.0,<12.0
 # Optional: verschluesselte DB (ALLTAGSHELFER_DB_KEY setzen, um sie zu nutzen)
-# sqlcipher3-binary>=0.5.0
+# sqlcipher3-binary>=0.5.0,<1.0

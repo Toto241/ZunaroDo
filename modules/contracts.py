@@ -438,11 +438,21 @@ class ContractModule(ModuleInterface):
         if suggestions:
             body = letter + "\n\n" + _format_affiliate_block(suggestions)
         if channel in ("pdf", "both"):
-            result["pdf_path"] = self.output.write_pdf(
-                title, body, base + ".pdf")
+            try:
+                result["pdf_path"] = self.output.write_pdf(
+                    title, body, base + ".pdf")
+            except Exception as exc:                       # Ausgabe darf Brieftext nicht verlieren
+                result["pdf_error"] = str(exc)
         if channel in ("email", "both"):
-            result["email_draft_path"] = self.output.write_email_draft(
-                recipient_email, title, body, base + ".eml")
+            try:
+                result["email_draft_path"] = self.output.write_email_draft(
+                    recipient_email, title, body, base + ".eml")
+            except Exception as exc:                       # Mail ist ein separater Ausgabekanal
+                result["email_error"] = str(exc)
+        if "pdf_error" in result or "email_error" in result:
+            result["status"] = "Kuendigungsschreiben erstellt (mit Einschränkungen)"
+            result["hinweis"] = ("Der Brieftext ist verfügbar. Mindestens ein "
+                                 "Ausgabekanal konnte nicht erstellt werden.")
         return result
 
     def _cap_deadlines(self, within_days: int | None = None) -> dict:

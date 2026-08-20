@@ -57,9 +57,9 @@ class OutputService:
 
     # ---- PDF -----------------------------------------------------------
     def write_pdf(self, title: str, body: str, filename: str) -> str:
-        from fpdf import FPDF
-        from fpdf.enums import XPos, YPos
+        from services.pdf_backend import load_fpdf2
 
+        FPDF, XPos, YPos = load_fpdf2()
         pdf = FPDF()
         pdf.add_page()
         pdf.set_margins(25, 25, 25)

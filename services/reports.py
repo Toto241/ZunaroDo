@@ -22,9 +22,9 @@ def make_yearly_report(target: Path, year: int,
     'contracts'     ist die Antwort von stats.contracts_overview
     'per_category'  ist die Antwort von stats.expenses_per_category
     """
-    from fpdf import FPDF
-    from fpdf.enums import XPos, YPos
+    from services.pdf_backend import load_fpdf2
 
+    FPDF, XPos, YPos = load_fpdf2()
     target.parent.mkdir(parents=True, exist_ok=True)
     pdf = FPDF()
     pdf.add_page()

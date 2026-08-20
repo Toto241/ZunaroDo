@@ -148,18 +148,20 @@ geteilter Speicherort/
 
 lokales Profil/
 ├── device_id           # eigene UUID (einmalig erzeugt)
-└── sync_seen.json      # bereits angewendete Event-IDs (atomar geschrieben)
+├── sync_seen.json      # bereits angewendete Event-IDs (atomar geschrieben)
+└── sync_outbox.json    # lokale HTTP-Events bis zur Serverbestätigung
 ```
 
 Standard-`DEFAULT_SYNCED_CAPABILITIES` umfasst alle relevanten Mutationen aus Modulen A–E (Verträge, Ausgaben, Termine, Familie/Aufgaben/Aufträge/Einkaufsliste, Kontakte). Re-Entry-Schutz: nested Aufrufe innerhalb eines bereits geloggten synced Calls werden nicht doppelt geschrieben — der äußere Aufruf trägt den Effekt beim Replay zuverlässig nach.
 
 Server-Features:
 
-- **Periodischer Hintergrund-Worker** (`PeriodicSyncWorker`) holt fremde Events alle `sync.interval_seconds` Sekunden
+- **Periodischer Hintergrund-Worker** (`PeriodicSyncWorker`) liefert zunächst lokale HTTP-Outbox-Ereignisse nach und holt danach fremde Events alle `sync.interval_seconds` Sekunden
+- **Atomare HTTP-Outbox** bewahrt lokale Änderungen bei vorübergehenden Netzfehlern und liefert sie nach Wiederverbindung nach
 - **Automatische Log-Kompaktierung** auf Server- und Client-Seite (`MAX_LOG_LINES`)
-- **Bearer-Token** über `--token` (oder `ALLTAGSHELFER_SYNC_TOKEN`)
-- **TLS** über `--cert PATH --key PATH`
-- **Warnung** beim Start ohne Token auf öffentlicher Bind-Adresse
+- **Bearer-Token** über `--token` (oder `ALLTAGSHELFER_SYNC_TOKEN`); bei nicht-lokaler Bind-Adresse ist ein Token verpflichtend
+- **TLS** über `--cert PATH --key PATH`; Remote-Clients verlangen HTTPS
+- **Request-Härtung** mit Event-Validierung, 64-KiB-Body-Limit, Rate-Limit und idempotenter `event_id`-Deduplizierung
 
 ## SQLCipher-Verschlüsselung
 

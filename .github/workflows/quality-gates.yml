@@ -1,4 +1,7 @@
-name: CI
+name: Quality Gates
+
+permissions:
+  contents: read
 
 env:
   # Headless Runner haben kein interaktives OS-Keyring. Ohne diesen Backend-
@@ -11,6 +14,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
