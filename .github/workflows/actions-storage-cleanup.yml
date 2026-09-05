@@ -3,7 +3,10 @@ name: Actions storage cleanup
 on:
   workflow_dispatch:
   schedule:
-    - cron: '47 4 * * 0'
+    - cron: '47 4 * * *'
+  push:
+    paths:
+      - '.github/workflows/actions-storage-cleanup.yml'
 
 permissions:
   actions: write
